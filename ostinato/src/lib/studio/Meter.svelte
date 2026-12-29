@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onAnimationFrame } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { devicePixelRatio } from 'svelte/reactivity/window';
 	import { AudioEngine } from '#lib/audio/engine.svelte.ts';
@@ -11,7 +12,7 @@
 	 * second, by an attachment — because a value that changes every frame is
 	 * not something to put through the reactivity system. `requestAnimationFrame`
 	 * is the right clock for it, and an attachment is the right place: it gets
-	 * the element, runs its loop, and returns the function that stops it.
+	 * the element, runs its loop, and Svelte stops the loop on teardown.
 	 */
 	let { analyser, hue }: { analyser: AnalyserNode; hue: string } = $props();
 
@@ -28,10 +29,10 @@
 		return (canvas) => {
 			const scratch = new Float32Array(node.fftSize);
 			const ratio = devicePixelRatio.current ?? 1;
-			let frame = 0;
+
 			let shown = 0;
 
-			const draw = () => {
+			onAnimationFrame(() => {
 				const ctx = canvas.getContext('2d');
 				if (!ctx) return;
 
@@ -46,12 +47,7 @@
 				const filled = Math.round(canvas.width * Math.min(1, shown));
 				ctx.fillStyle = shown > 0.9 ? 'oklch(70% 0.2 30)' : `oklch(72% 0.17 ${hue})`;
 				ctx.fillRect(0, 0, filled, canvas.height);
-
-				frame = requestAnimationFrame(draw);
-			};
-
-			frame = requestAnimationFrame(draw);
-			return () => cancelAnimationFrame(frame);
+			});
 		};
 	}
 </script>

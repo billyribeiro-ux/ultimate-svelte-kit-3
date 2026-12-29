@@ -15,16 +15,16 @@
 	<p class="home__lede">A trip planner for people who travel together: pins from everybody on one
 		map, a globe that flies the route, days you can drag, expenses split to the
 		cent, notes that save themselves, invites, and three languages — built from
-		an empty folder as a pnpm workspace with a library you could publish. It uses
-		everything Svelte 5 and SvelteKit 3.1.0 offer as of October 2026, and it goes
-		out into the ecosystem on purpose: Bits UI, svelte-maplibre, Threlte, TanStack
+		an empty folder as a pnpm workspace with a library you could publish.
+		Run a live incident with Sextant, measure the fix and rehearse the rollback.
+		Compare the libraries behind the application, including Bits UI, svelte-maplibre, Threlte, TanStack
 		Table, LayerChart, Tiptap, svelte-dnd-action, Paraglide, Better Auth, runed,
 		mdsvex, enhanced-img — each chosen against alternatives, and each with the
 		reason written down.</p>
 
 	<div class="home__meta">
-		<span>51 chapters</span>
-		<span>Svelte 5.57</span><span>SvelteKit 3</span><span>pnpm workspace</span><span>the ecosystem</span>
+		<span>53 chapters</span>
+		<span>Svelte 5.63</span><span>SvelteKit 3</span><span>pnpm workspace</span><span>the ecosystem</span>
 	</div>
 
 	<a class="home__start" href="what-we-are-building.html">Start chapter 01 →</a>
@@ -63,7 +63,7 @@
 				<span class="card__num">04</span>
 				<span class="card__body">
 					<span class="card__title">One file to configure everything</span>
-					<span class="card__summary">SvelteKit 3 keeps its whole configuration inside the Vite plugin. This chapter reads <code>vite.config.ts</code> top to bottom: plugin order, mdsvex as a preprocessor, per-file compiler options for the custom element, the inspector, the adapter, remote functions and the three namespaces called <code>experimental</code>, tracing, prerendering, the Content Security Policy, versioning and preloads in a header, Paraglide, and the two test projects — then <code>tsconfig.json</code>, and the options this project leaves at their defaults.</span>
+					<span class="card__summary">SvelteKit 3 keeps its whole configuration inside the Vite plugin. This chapter reads <code>vite.config.ts</code> top to bottom: plugin order, mdsvex as a Vite plugin, per-file compiler options for the custom element, the inspector, the adapter, remote functions and the three namespaces called <code>experimental</code>, tracing, prerendering, the Content Security Policy, versioning and preloads in a header, Paraglide, and the two test projects — then <code>tsconfig.json</code>, and the options this project leaves at their defaults.</span>
 				</span>
 			</a>
 		</li>
@@ -108,7 +108,7 @@
 				<span class="card__num">09</span>
 				<span class="card__body">
 					<span class="card__title">Packaging a Svelte library, and proving it</span>
-					<span class="card__summary"><code>svelte-package</code> 3 reads its configuration from Vite, <code>exports</code> draws the line between the framework-free entry and the Svelte one, <code>.js</code> imports name the files that will exist, and publint plus arethetypeswrong check the tarball the way a consumer would.</span>
+					<span class="card__summary"><code>svelte-package</code> 4 builds the library independently of Vite, <code>exports</code> draws the line between the framework-free entry and the Svelte one, <code>.js</code> imports name the files that will exist, and publint plus arethetypeswrong check the tarball the way a consumer would.</span>
 				</span>
 			</a>
 		</li>
@@ -387,7 +387,7 @@
 				<span class="card__num">40</span>
 				<span class="card__body">
 					<span class="card__title">The survey: what was chosen, what was rejected, and why</span>
-					<span class="card__summary">Every dependency in the project against the four questions from chapter 01, with its version as of October 2026 and the alternatives it beat — and the packages that did not make it, with the reason: not yet on Svelte 5 or SvelteKit 3, folded into the framework, or too heavy for what it did.</span>
+					<span class="card__summary">Every dependency in the project against the four questions from chapter 01, with its version as of December 2026 and the alternatives it beat — and the packages that did not make it, with the reason: not yet on Svelte 5 or SvelteKit 3, folded into the framework, or too heavy for what it did.</span>
 				</span>
 			</a>
 		</li>
@@ -487,6 +487,24 @@
 				<span class="card__body">
 					<span class="card__title">The exit criteria: what a DPE 8++ in Svelte can do</span>
 					<span class="card__summary">What “8++” means for this course, measured: every surface the coverage plan assigned to a chapter, with what you should be able to do with it and where it was taught — or declined, deferred or dropped, and why. Twelve production exercises that start where the course stops, a rubric, and the routine that keeps you current.</span>
+				</span>
+			</a>
+		</li>
+		<li>
+			<a class="card" href="engineering-review.html">
+				<span class="card__num">52</span>
+				<span class="card__body">
+					<span class="card__title">Define the contract for a live trip</span>
+					<span class="card__summary">A reader loses access while still connected. Another reader moves a pointer during a save. List the independent facts required for every yield of watchTrip in src/lib/remote/live.remote.ts. Distinguish identity, current permission, document version and transient presence.</span>
+				</span>
+			</a>
+		</li>
+		<li>
+			<a class="card" href="incident-drill.html">
+				<span class="card__num">53</span>
+				<span class="card__body">
+					<span class="card__title">The pointer storm across Meridian and Sextant</span>
+					<span class="card__summary">Two collaborators move their pointers. The trip has not changed, yet the server keeps reading it. Take command of the incident and prove a reversible fix.</span>
 				</span>
 			</a>
 		</li></ol>

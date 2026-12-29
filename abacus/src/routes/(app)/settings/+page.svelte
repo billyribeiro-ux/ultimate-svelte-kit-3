@@ -106,9 +106,9 @@
 						<span class="field__label">Numbers and dates as in</span>
 						<select class="input" {...updateProfile.fields.locale.as('select')} value={me.locale}>
 							{#each locales as locale (locale)}
-								<option value={locale}
-									>{locale} — {new Intl.NumberFormat(locale).format(1234567.89)}</option
-								>
+								<option value={locale}>
+									{locale} — {new Intl.NumberFormat(locale).format(1234567.89)}
+								</option>
 							{/each}
 						</select>
 						{#each updateProfile.fields.locale.issues() ?? [] as issue (issue.message)}
@@ -125,7 +125,7 @@
 				<svelte:boundary>
 					<ul class="keys">
 						{#each await listPasskeys() as passkey (passkey.id)}
-							{const del = removePasskey.for(passkey.id)}
+							{const del = $derived(removePasskey.for(passkey.id))}
 							<li class="card key">
 								<KeyIcon size={20} />
 								<div class="key__body">
@@ -174,9 +174,9 @@
 						{adding ? 'Waiting for your device…' : 'Add a passkey on this device'}
 					</button>
 					<form {...signOut}>
-						<button class="btn btn--ghost" disabled={!!signOut.pending}
-							><SignOutIcon size={16} /> Sign out</button
-						>
+						<button class="btn btn--ghost" disabled={!!signOut.pending}>
+							<SignOutIcon size={16} /> Sign out
+						</button>
 					</form>
 				</div>
 			</Section>

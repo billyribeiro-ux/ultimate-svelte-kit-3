@@ -3,6 +3,7 @@
 	// `svelte-kit sync`. It already sets module resolution, the DOM libs, and the
 	// generated route types — so we only add what's specific to this project.
 	"extends": "$app/tsconfig",
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"compilerOptions": {
 		"sourceMap": true,
 
@@ -32,7 +33,7 @@
 		"src/**/*.ts",
 		"src/**/*.js",
 		"src/**/*.svelte",
-		"scripts/**/*.js",
+		"scripts/**/*.ts",
 		"*.config.ts",
 		"*.config.js"
 	],

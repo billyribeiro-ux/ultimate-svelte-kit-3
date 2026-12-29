@@ -37,8 +37,9 @@
 			{#if data.guide.placeName}<span class="chip">{data.guide.placeName}</span>{/if}
 			<p class="dotted">
 				<span>{m.guides_read_minutes({ minutes: data.guide.minutes })}</span>
-				<span>{m.guides_published({ date: formatDate(data.guide.published, locale, 'long') })}</span
-				>
+				<span>
+					{m.guides_published({ date: formatDate(data.guide.published, locale, 'long') })}
+				</span>
 			</p>
 		</div>
 	</header>

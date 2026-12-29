@@ -531,9 +531,9 @@
 						{#snippet failed(error, reset)}
 							<p class="night__status issue">
 								{boundaryMessage(error)}
-								<button class="btn btn--sm" type="button" onclick={reset}
-									>{m.live_reconnect()}</button
-								>
+								<button class="btn btn--sm" type="button" onclick={reset}>
+									{m.live_reconnect()}
+								</button>
 							</p>
 						{/snippet}
 						{const { default: Globe } = await import('#lib/globe/Globe.svelte')}

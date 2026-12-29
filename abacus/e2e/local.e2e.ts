@@ -74,7 +74,8 @@ test('a double-click while an edit is open belongs to the edit', async ({ page }
 	await cell(page, 0, 0).click();
 	await page.keyboard.type('hello world');
 	await page.getByLabel('Cell editor').dblclick();
-	await page.keyboard.press('End');
+	// On macOS End scrolls the document. Command + Right moves the insertion point.
+	await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End');
 	await page.keyboard.type('!');
 	await page.keyboard.press('Enter');
 	await expect(cell(page, 0, 0)).toHaveText('hello world!');

@@ -96,9 +96,9 @@
 				{#if online.current === false}
 					<span class="chip">offline</span>
 				{/if}
-				<button type="button" class="btn btn--sm btn--ghost" onclick={() => room.reconnect()}
-					>Reconnect</button
-				>
+				<button type="button" class="btn btn--sm btn--ghost" onclick={() => room.reconnect()}>
+					Reconnect
+				</button>
 				<span class="hint mono">v{snapshot.version}</span>
 			</div>
 		</header>

@@ -3,6 +3,7 @@
 	// every `svelte-kit sync`. It sets module resolution, the DOM libs and the
 	// generated route types, so we only add what is specific to this app.
 	"extends": "$app/tsconfig",
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 
 	/*
 	 * SvelteKit 3's generated base config deliberately does *not* set `include`

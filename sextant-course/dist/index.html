@@ -19,7 +19,7 @@
 		Built from an empty folder, with every bug found along the way written down.</p>
 
 	<div class="home__meta">
-		<span>46 chapters</span>
+		<span>47 chapters</span>
 		<span>SvelteKit 3</span><span>Svelte 5 runes</span><span>A real query language</span><span>Canvas &amp; workers</span>
 	</div>
 
@@ -438,6 +438,15 @@
 				<span class="card__body">
 					<span class="card__title">Verifying it, and the six bugs the tests found</span>
 					<span class="card__summary">337 unit tests, 149 end-to-end across two viewports, and the specific things each layer caught that the other could not.</span>
+				</span>
+			</a>
+		</li>
+		<li>
+			<a class="card" href="engineering-review.html">
+				<span class="card__num">47</span>
+				<span class="card__body">
+					<span class="card__title">Keep a rejected query private and recoverable</span>
+					<span class="card__summary">A tenant submits a slow query, retries after a refusal and changes the time range while the retry is in flight. Identify the validated query, tenant scope, work budget and rendered result in src/routes/[tenant]/explore/+page.svelte and its server call.</span>
 				</span>
 			</a>
 		</li></ol>

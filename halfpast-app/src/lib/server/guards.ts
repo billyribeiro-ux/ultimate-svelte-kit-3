@@ -34,6 +34,8 @@ export function requireUser() {
 	const event = getRequestEvent();
 
 	if (!event.locals.user) {
+		// Queries cannot access event.url. Expired live subscriptions must stop here.
+		if (event.isRemoteRequest) error(401, 'Sign in again.');
 		const target = event.url.pathname + event.url.search;
 		redirect(303, `/sign-in?redirectTo=${encodeURIComponent(target)}`);
 	}

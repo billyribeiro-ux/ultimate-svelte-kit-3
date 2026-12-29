@@ -518,9 +518,9 @@
 					<ol class="transfers" role="list">
 						{#each transfers as t (t.from + t.to)}
 							<li class="transfer">
-								<span class="visually-hidden"
-									>{m.expenses_owes({ from: nameOf(t.from), to: nameOf(t.to) })}</span
-								>
+								<span class="visually-hidden">
+									{m.expenses_owes({ from: nameOf(t.from), to: nameOf(t.to) })}
+								</span>
 								<span class="transfer__who" aria-hidden="true">
 									<span>{nameOf(t.from)}</span>
 									<ArrowRightIcon size={14} class="transfer__arrow" />

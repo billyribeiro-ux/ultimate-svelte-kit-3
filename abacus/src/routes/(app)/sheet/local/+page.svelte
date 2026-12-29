@@ -140,18 +140,18 @@
 						</button>
 					</form>
 				{:else}
-					<a class="btn btn--sm" href={resolve('/(app)/signin?next=/sheet/local')}
-						>Sign in to save it</a
-					>
+					<a class="btn btn--sm" href={resolve('/(app)/signin?next=/sheet/local')}>
+						Sign in to save it
+					</a>
 				{/if}
 				{#snippet pending()}
 					<span class="chip">…</span>
 				{/snippet}
 				<!-- Nobody could be asked; the sheet is still here, and signing in is still the way to save it. -->
 				{#snippet failed()}
-					<a class="btn btn--sm" href={resolve('/(app)/signin?next=/sheet/local')}
-						>Sign in to save it</a
-					>
+					<a class="btn btn--sm" href={resolve('/(app)/signin?next=/sheet/local')}>
+						Sign in to save it
+					</a>
 				{/snippet}
 			</svelte:boundary>
 		{/snippet}

@@ -5,26 +5,57 @@ Eight complete projects, each with its own build-along course.
 | Folder | What it is |
 | --- | --- |
 | [`strikeflow-site/`](./strikeflow-site) | **Project 1** — a production-grade marketing site for a fictional real-time options flow product. SEO, charts, lead capture, cinematic motion. |
-| [`strikeflow-course/`](./strikeflow-course) | Its 37-chapter course, starting from never having written a line of code. Open `strikeflow-course/dist/index.html`. |
+| [`strikeflow-course/`](./strikeflow-course) | Its 38-chapter course, starting from never having written a line of code. Open `strikeflow-course/dist/index.html`. |
 | [`halfpast-app/`](./halfpast-app) | **Project 2** — Halfpast, a real-time appointment booking platform. Live availability, honest time zones, and a database that refuses to double-book. |
-| [`halfpast-course/`](./halfpast-course) | Its 35-chapter course, for somebody who has finished project 1. Open `halfpast-course/dist/index.html`. |
+| [`halfpast-course/`](./halfpast-course) | Its 36-chapter course, for somebody who has finished project 1. Open `halfpast-course/dist/index.html`. |
 | [`sequent/`](./sequent) | **Project 3** — Sequent, a stock exchange. A matching engine, an opening auction, central clearing, a double-entry ledger, and an event log the whole venue can be rebuilt from. |
-| [`sequent-course/`](./sequent-course) | Its 42-chapter course, for somebody who has finished project 2. Open `sequent-course/dist/index.html`. |
+| [`sequent-course/`](./sequent-course) | Its 43-chapter course, for somebody who has finished project 2. Open `sequent-course/dist/index.html`. |
 | [`tessera/`](./tessera) | **Project 4** — Tessera, a local-first collaborative canvas. Conflict-free data types written from scratch, an editor that keeps working with the network unplugged, and no server anywhere deciding who wins. |
-| [`tessera-course/`](./tessera-course) | Its 44-chapter course, for somebody who has finished project 3. Open `tessera-course/dist/index.html`. |
+| [`tessera-course/`](./tessera-course) | Its 45-chapter course, for somebody who has finished project 3. Open `tessera-course/dist/index.html`. |
 | [`sextant/`](./sextant) | **Project 5** — Sextant, a self-hosted observability platform. Logs, traces, metrics, and a query language written from the characters up: a lexer, a Pratt parser, a type checker that knows a duration is not a number, and a planner that pushes what it can into SQL. |
-| [`sextant-course/`](./sextant-course) | Its 46-chapter course, for somebody who has finished project 4. Open `sextant-course/dist/index.html`. |
-| [`ostinato/`](./ostinato) | **Project 6** — Ostinato, a groovebox in the browser. A step sequencer with a two-clock scheduler and synthesised instruments, patterns that fit in a URL, a gallery with vanity addresses, live jam rooms, an embeddable custom element, and an adapter written from scratch — every feature of Svelte 5 and SvelteKit 3, each one used for something. |
-| [`ostinato-course/`](./ostinato-course) | Its 39-chapter course, for somebody who has finished project 5. Open `ostinato-course/dist/index.html`. |
+| [`sextant-course/`](./sextant-course) | Its 47-chapter course, for somebody who has finished project 4. Open `sextant-course/dist/index.html`. |
+| [`ostinato/`](./ostinato) | **Project 6** — Ostinato, a groovebox in the browser. A step sequencer with a two-clock scheduler and synthesised instruments, patterns that fit in a URL, a gallery with vanity addresses, live jam rooms, an embeddable custom element, and an adapter written from scratch. |
+| [`ostinato-course/`](./ostinato-course) | Its 40-chapter course, for somebody who has finished project 5. Open `ostinato-course/dist/index.html`. |
 | [`abacus/`](./abacus) | **Project 7** — Abacus, a spreadsheet in the browser. A formula language with a Pratt parser and fifty functions, an engine that recalculates only what changed and is property-tested against a from-scratch evaluator, a grid that scrolls a million rows, passkeys instead of passwords, a second person editing beside you over a live query, CSV in a worker, and a container that migrates before it listens — and a lesson page where the same engine is written out of `$derived`. |
-| [`abacus-course/`](./abacus-course) | Its 39-chapter course, for somebody who has finished project 6. Open `abacus-course/dist/index.html`. |
-| [`meridian/`](./meridian) | **Project 8** — Meridian, a collaborative trip planner. A pnpm workspace with a published geodesy library, an itinerary two people edit at once over a live query with presence, a map drawn from bundled world geodata with no tile server, a globe flyover in Threlte, fair expense splits in minor units, a Tiptap notes editor through an attachment, Markdown guides prerendered in three languages, an embeddable custom element, and a survey of the Svelte ecosystem as of October 2026 — every current Svelte 5 and SvelteKit 3 capability, each used for something. |
-| [`meridian-course/`](./meridian-course) | Its 51-chapter course, for somebody who has finished project 7, with an ecosystem part on choosing libraries. Open `meridian-course/dist/index.html`. |
+| [`abacus-course/`](./abacus-course) | Its 40-chapter course, for somebody who has finished project 6. Open `abacus-course/dist/index.html`. |
+| [`meridian/`](./meridian) | **Project 8** — Meridian, a collaborative trip planner. A pnpm workspace with a published geodesy library, an itinerary two people edit at once over a live query with presence, a map drawn from bundled world geodata with no tile server, a globe flyover in Threlte, fair expense splits in minor units, a Tiptap notes editor through an attachment, Markdown guides prerendered in three languages, an embeddable custom element, and a survey of the Svelte ecosystem as of December 2026. |
+| [`meridian-course/`](./meridian-course) | Its 53-chapter course, for somebody who has finished project 7, with an ecosystem part on choosing libraries. Open `meridian-course/dist/index.html`. |
 
-Requires **Node 24.22.0** (the current LTS line, "Krypton") and **pnpm 12.14**.
+Requires **Node 26.15.1** (the current LTS line, "Lithium") and **pnpm 12.31.0**.
 All eight pin both in `.nvmrc`, `engines` and `packageManager`, and all eight
-run on SvelteKit 3.1.0 (October 2026), Svelte 5.57, Vite 8.3, Vitest 5 and
-TypeScript 6.0 (the newest SvelteKit 3.1 and its tooling accept).
+run on SvelteKit 3.7.0 (December 2026), Svelte 5.63, Vite 8.4, Vitest 5 and
+TypeScript 7.1.2. Only the lint workspaces use TypeScript 6.0.3.
+See the [December 29 audit](audit/README.md) for registry evidence,
+compatibility decisions and verification results.
+
+## Study and verify
+
+Begin with [StrikeFlow](strikeflow-course/dist/index.html). Each book ends
+with an engineering review scored out of ten. Collect the failing test,
+implementation, measurement and rollback decision in a portfolio. The
+[final incident drill](meridian-course/dist/incident-drill.html) connects
+Meridian and Sextant and asks a second engineer to reproduce the recovery.
+
+The 342 chapters are readable offline. To rebuild all eight books, run
+these commands at the repository root. Each application still has its own
+frozen install and verification scripts.
+
+```bash
+npm install -g pnpm@12.31.0
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run verify
+pnpm run capstone
+```
+
+The drill uses Git, POSIX ps, loopback ports 4281 and 4282, temporary
+databases and production builds. No hosted service or real account is needed.
+Compare the four JSON records with [the recorded trial](audit/incident.ndjson).
+
+Svelte async expressions, Kit remote functions and the optional Ostinato
+renderer are experimental. See Sextant’s sign-in action and script-free
+browser test for the stable HTML form path. Svelte-check also labels its
+TypeScript 7 integration experimental.
 
 ## Quick start
 
@@ -86,9 +117,9 @@ open meridian-course/dist/index.html
 
 No build step, no server. Each chapter is a real page with prev/next links, so
 you can bookmark where you are and Ctrl+F the chapter you are actually reading.
-Rebuild any of them with `node build.js` in its folder.
+Rebuild any of them with `node build.ts` in its folder.
 
-The Tessera course ships `node tessera-course/verify.js`, which checks that
+The Tessera course ships `node tessera-course/verify.ts`, which checks that
 every code block naming a file appears **verbatim** in that file. A course that
 quotes a codebase drifts from it the first time somebody refactors, and the
 drift is invisible — the prose still reads correctly and is simply no longer
@@ -97,23 +128,23 @@ what the project does. This makes that a property rather than a promise.
 The Sextant course goes one step further: it does not paste code at all. Every
 block names a file and a **line range**, and the text is read out of the project
 when the course is built, so drift is impossible rather than detectable. That
-frees `node sextant-course/verify.js` to check the thing that still needs
+frees `node sextant-course/verify.ts` to check the thing that still needs
 judgement — whether the ranges are sensible. A quotation can be perfectly
 faithful and useless if it starts on the closing brace above it or stops halfway
 through an `if`, and no byte-comparison notices.
 
-The Ostinato course is built the same way — 294 blocks quoted from the project
-by line range, `node ostinato-course/verify.js` to check the ranges — and adds
-`tools/snapfile.js`, which snaps every range in a chapter file to whole
+The Ostinato course is built the same way — 319 blocks quoted from the project
+by line range, `node ostinato-course/verify.ts` to check the ranges — and adds
+`tools/snapfile.ts`, which snaps every range in a chapter file to whole
 statements so that fixing thirty of them after a refactor is one command.
 
-The Abacus course uses the same tooling — 287 blocks quoted by line range,
-`node abacus-course/verify.js` for the ranges, `tools/check-dist.js` for the
+The Abacus course uses the same tooling — 314 blocks quoted by line range,
+`node abacus-course/verify.ts` for the ranges, `tools/check-dist.ts` for the
 built pages — and its `verify` and `build` run in CI beside the project's own
 suite, with `git diff --exit-code` on `dist/` so the committed pages are always
 the ones the build produces.
 
-The Meridian course is the same again — 323 blocks quoted by line range, the
+The Meridian course is the same again — 454 blocks quoted by line range, the
 range checker, the page checker, and the CI job — and is the one to read for
 the ecosystem: a part of four chapters on which libraries were chosen, which
 were rejected and why, and the three shapes a library takes when it meets
@@ -132,7 +163,7 @@ A marketing site, taken seriously.
 - Gated PDF download with HMAC-signed expiring tokens
 - A cinematic GSAP motion system that cannot blank the page, and that
   reduced-motion visitors never download
-- 30 unit tests, 70 end-to-end tests across desktop and mobile profiles
+- 30 unit tests, 82 end-to-end tests across desktop and mobile profiles
 
 ## Project 2 — Halfpast
 
@@ -159,7 +190,7 @@ is a sentence about a wall clock rather than a moment in time.
 - Better Auth for staff, a bearer token in an email for customers, and an
   authorisation layer that answers 404 for "not yours" and 403 for "not yours to
   change".
-- 118 unit tests, 82 end-to-end tests across desktop and Pixel 7.
+- 131 unit tests, 106 end-to-end tests across desktop and Pixel 7.
 
 ```bash
 cd halfpast-app
@@ -191,7 +222,7 @@ exactly the same state.
 - **Mobile first**, on a screen designed for six monitors: no horizontal scroll
   at 390px, dense tables that side-scroll with a pinned column, and a motion
   system whose defining feature is how little of it there is.
-- 374 unit, property-based, fault-injection and load tests across 21 files.
+- 377 unit, property-based, fault-injection and load tests.
 
 ```bash
 cd sequent
@@ -231,7 +262,7 @@ who wins, because no server is asked.
 - **Mobile first**, including a canvas: a bottom sheet that becomes a sidebar, a
   toolbar that clears the home indicator, and the entire end-to-end suite run
   twice — desktop and a Pixel 7 profile.
-- 115 unit tests and 28 end-to-end tests, three of which drive two independent
+- 117 unit tests and 42 end-to-end tests, three of which drive two independent
   browser contexts against one board.
 
 ```bash
@@ -279,7 +310,7 @@ compiler.
   page; streamed loads that await what paints and stream what waits;
   `getAbortSignal()` around a streaming `fetch`; `query.batch`, `form`,
   `command`, `handleFetch`, `handleError` and `init`.
-- 337 unit tests and 83 end-to-end tests across desktop and a Pixel 7 profile.
+- 337 unit tests and 149 end-to-end tests across desktop and a Pixel 7 profile.
   Writing them found six real bugs, including a `forkPreloads` interaction that
   broke opening a trace one time in three, and a NUL byte in a series key that
   SQLite silently truncated at — collapsing every series into one row with no
@@ -332,7 +363,7 @@ needs `$host` to dispatch an event.
   `preload` filter by source filename, OpenTelemetry spans read back on a
   diagnostics page, a service worker on `$app/manifest`, a CSP in `auto` mode
   proved by a test that hashes every inline script itself.
-- 58 unit and browser tests, 33 end-to-end scenarios run on desktop and a Pixel
+- 63 unit and browser tests, 84 end-to-end checks run on desktop and a Pixel
   7 profile. Writing them found five real bugs, including a `forkPreloads` back
   navigation that completed without rendering and an `await` in markup that ran
   once and never again.
@@ -394,7 +425,7 @@ magic; the lesson page puts the two side by side and lets you edit either.
   in, runs as `node`, migrates with `node --import` before it listens and
   answers `SIGTERM`; a workflow that runs the suite, builds the image, probes
   the health check and checks the exit code.
-- 86 unit and browser tests, 23 end-to-end scenarios run on desktop and a Pixel
+- 93 unit and browser tests, 72 end-to-end checks run on desktop and a Pixel
   7 profile with real passkey ceremonies on a virtual authenticator. Writing
   them found five real bugs, each now a comment in the code that names the
   test that caught it.
@@ -461,8 +492,8 @@ written questions, and the course keeps the list of the ones that lost.
   `SIGTERM`; a workflow that verifies the project and the library, builds and
   *runs* the image, probes the health check, fetches a prerendered guide out
   of it in two languages, and checks the exit code.
-- 43 unit and browser tests across two Vitest projects, 18 end-to-end
-  scenarios each run on a desktop and a Pixel 7 profile, with two browser
+- 65 unit and browser tests across two Vitest projects, 241 end-to-end
+  checks across desktop, phone and narrow profiles, with two browser
   contexts on one trip. Writing them found six real bugs — an effect loop, a
   combobox that never searched, a page that did not refresh after Save, a
   phone layout that pushed the page wider than the screen, text typed before

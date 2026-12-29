@@ -24,10 +24,10 @@
 
 <div class="legal-callout">
 	<p>
-		<strong
-			>Options trading involves substantial risk of loss and is not suitable for every investor.</strong
-		> Certain strategies can expose you to losses exceeding your initial investment. Do not trade options
-		with money you cannot afford to lose.
+		<strong>
+			Options trading involves substantial risk of loss and is not suitable for every investor.
+		</strong> Certain strategies can expose you to losses exceeding your initial investment. Do not trade
+		options with money you cannot afford to lose.
 	</p>
 </div>
 
@@ -129,8 +129,8 @@
 		target="_blank"
 		rel="noopener noreferrer"
 	>
-		Characteristics and Risks of Standardized Options</a
-	>, published by the Options Clearing Corporation. Your broker is required to provide it.
+		Characteristics and Risks of Standardized Options
+	</a>, published by the Options Clearing Corporation. Your broker is required to provide it.
 </p>
 
 <p class="legal-note">

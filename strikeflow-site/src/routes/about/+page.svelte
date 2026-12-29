@@ -141,9 +141,9 @@
 					<span class="team__avatar" aria-hidden="true">{person.initials}</span>
 
 					<h3 class="team__name">
-						{person.name}{#if person.credentials}<span class="team__credentials"
-								>, {person.credentials}</span
-							>{/if}
+						{person.name}{#if person.credentials}<span class="team__credentials">
+								, {person.credentials}
+							</span>{/if}
 					</h3>
 					<p class="team__role">{person.role}</p>
 					<p class="team__bio">{person.bio}</p>

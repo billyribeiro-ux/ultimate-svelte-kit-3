@@ -23,6 +23,8 @@ import { defineConfig, devices } from '@playwright/test';
  * most likely to break and the parts nobody looks at, so they run as their own
  * project rather than as a resize inside one test.
  */
+const port = Number(process.env.TEST_PORT ?? 4173);
+
 export default defineConfig({
 	testDir: 'e2e',
 	testMatch: /.*\.(e2e|setup)\.ts/,
@@ -46,7 +48,7 @@ export default defineConfig({
 	reporter: process.env.CI ? [['github'], ['list']] : [['list']],
 
 	use: {
-		baseURL: 'http://localhost:4173',
+		baseURL: `http://localhost:${port}`,
 		// Traces on failure only: they are large, and the one you want is always the
 		// one that failed.
 		trace: 'retain-on-failure',
@@ -87,18 +89,18 @@ export default defineConfig({
 		/*
 		 * Build and preview, with the e2e database.
 		 *
-		 * `PUBLIC_ORIGIN` must be identical here and in `prepare-e2e-db.js`, because
+		 * `PUBLIC_ORIGIN` must be identical here and in `prepare-e2e-db.ts`, because
 		 * it is baked into the bundle at build time and compared against the request
 		 * origin at run time. A mismatch is a 403 on every form submission and a
 		 * confusing hour.
 		 */
-		command: 'vite build && vite preview --port 4173 --strictPort',
-		port: 4173,
+		command: `vite build && vite preview --port ${port} --strictPort`,
+		port,
 		reuseExistingServer: !process.env.CI,
 		timeout: 180_000,
 		env: {
 			DATABASE_URL: 'file:e2e.db',
-			PUBLIC_ORIGIN: 'http://localhost:4173',
+			PUBLIC_ORIGIN: `http://localhost:${port}`,
 			BETTER_AUTH_SECRET:
 				process.env.BETTER_AUTH_SECRET ?? 'e2e-only-secret-of-at-least-thirty-two-characters',
 			INGEST_MAX_BATCH: '5000',

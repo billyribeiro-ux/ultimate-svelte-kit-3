@@ -57,14 +57,18 @@
 					type="button"
 					class="btn btn--sm"
 					aria-pressed={sort === 'slowest'}
-					onclick={() => (sort = 'slowest')}>Slowest</button
+					onclick={() => (sort = 'slowest')}
 				>
+					Slowest
+				</button>
 				<button
 					type="button"
 					class="btn btn--sm"
 					aria-pressed={sort === 'newest'}
-					onclick={() => (sort = 'newest')}>Newest</button
+					onclick={() => (sort = 'newest')}
 				>
+					Newest
+				</button>
 			</div>
 			<RangePicker bind:value={range} />
 		</div>

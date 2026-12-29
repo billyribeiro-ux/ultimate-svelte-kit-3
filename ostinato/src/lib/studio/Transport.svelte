@@ -105,9 +105,9 @@
 	/>
 
 	<div class="readout">
-		<span class="readout__bars mono" aria-label="Bars played"
-			>{String(scheduler.bars).padStart(3, '0')}</span
-		>
+		<span class="readout__bars mono" aria-label="Bars played">
+			{String(scheduler.bars).padStart(3, '0')}
+		</span>
 		<span class={['readout__state', `readout__state--${engine.state}`]}>{stateLabel}</span>
 	</div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { Sheet } from '#lib/sheet/sheet.svelte.ts';
 
 	/**
@@ -96,7 +97,7 @@
 		not a `$derived`, because the session never changes under a block: a new
 		edit is a new object, and the grid mounts a new editor for it.
 	-->
-	{const session = sheet.editing}
+	{const session = untrack(() => sheet.editing!)}
 	<input
 		bind:this={input}
 		class={['editor', { 'editor--formula': session.text.startsWith('=') }]}

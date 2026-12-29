@@ -43,7 +43,7 @@ export default defineConfig({
 			 * healthy for everything else. Playwright starts web servers one after
 			 * another, so this one starts after the build above has finished.
 			 */
-			command: 'pnpm exec vite preview --port 4174 --strictPort',
+			command: 'pnpm exec vite preview --bypass-lock --port 4174 --strictPort',
 			port: 4174,
 			env: { LEADS_DIR: 'package.json' },
 			reuseExistingServer: false

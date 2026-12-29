@@ -122,9 +122,9 @@
 		<svelte:boundary>
 			{const me = $derived(await whoAmI())}
 			{#if me}
-				<a class="chip chip--on handle" href={resolve('/(app)/gallery#yours')} title="@{me.handle}"
-					>@{me.handle}</a
-				>
+				<a class="chip chip--on handle" href={resolve('/(app)/gallery#yours')} title="@{me.handle}">
+					@{me.handle}
+				</a>
 			{:else}
 				<span class="chip" title="Choose a handle when you publish">not signed in</span>
 			{/if}

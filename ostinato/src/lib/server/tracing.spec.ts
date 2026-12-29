@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BasicTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { TracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 import { recentSpans, RingExporter } from './tracing.ts';
 
 describe('the span ring', () => {
 	it('keeps where a request went and drops what it carried', () => {
-		const provider = new BasicTracerProvider({
-			spanProcessors: [new SimpleSpanProcessor(new RingExporter())]
+		const provider = new TracerProvider({
+			spanProcessors: [new SimpleSpanProcessor({ exporter: new RingExporter() })]
 		});
 		const span = provider.getTracer('test').startSpan('sveltekit.handle.root', {
 			attributes: {

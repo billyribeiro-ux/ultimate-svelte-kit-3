@@ -68,9 +68,9 @@
 			is nothing for a derived to follow.
 		-->
 		{#each published.pattern.tracks as track, row (track.id)}
-			{const hue = hues[track.kind] ?? 60}
+			{const hue = $derived(hues[track.kind] ?? 60)}
 			{#each track.steps as step, column (column)}
-				{const on = step.velocity > 0}
+				{const on = $derived(step.velocity > 0)}
 				<rect
 					x={gridX + column * (cell + gap)}
 					y={gridY + row * (cell + gap)}

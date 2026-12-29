@@ -42,7 +42,7 @@
  * read `process.env` as it loads. The flag puts the order where it looks.
  *
  * `-if-exists`, because the file is for a developer's machine. CI and
- * `prepare-e2e-db.js` put the variables straight into the environment and have
+ * `prepare-e2e-db.ts` put the variables straight into the environment and have
  * no file to load, and a variable that is already set wins over the file.
  */
 import { createClient } from '@libsql/client';

@@ -489,9 +489,9 @@
 				{const names = $derived(group.members.map((member) => member.stop.name).join(', '))}
 				<Marker lngLat={group.lngLat} zIndex={5} asButton onclick={() => zoomInto(group)}>
 					<span class="pin pin--cluster tabular" title={names}>
-						{group.label}<span class="visually-hidden"
-							>: {m.map_cluster({ count: group.members.length })}</span
-						>
+						{group.label}<span class="visually-hidden">
+							: {m.map_cluster({ count: group.members.length })}
+						</span>
 					</span>
 				</Marker>
 			{/if}

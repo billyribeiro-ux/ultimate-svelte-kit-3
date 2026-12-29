@@ -23,7 +23,7 @@ function context(cells: Record<string, Scalar> = {}): Context {
 	}
 	return {
 		cell: (row, col) => map.get(key(row, col)) ?? null,
-		now: () => new Date(Date.UTC(2026, 8, 2, 12, 30)),
+		now: () => new Date(2026, 8, 2, 12, 30),
 		random: () => 0.25,
 		locale: 'en-US'
 	};

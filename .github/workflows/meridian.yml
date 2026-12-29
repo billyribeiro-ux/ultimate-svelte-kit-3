@@ -12,8 +12,8 @@
 # database answers. A Dockerfile that is never built is documentation.
 #
 # `course` proves the course: every quoted range is a whole thing in a real
-# file (`verify.js`), the pages build, and the built pages pass the reader-side
-# checks in `tools/check-dist.js`.
+# file (`verify.ts`), the pages build, and the built pages pass the reader-side
+# checks in `tools/check-dist.ts`.
 #
 # Path filters keep this from running for the other seven projects; they are
 # verified the same way from their own folders.
@@ -57,13 +57,13 @@ jobs:
       BETTER_AUTH_SECRET: ci-only-secret-of-at-least-thirty-two-characters
       STOP_LIMIT: "200"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: meridian/package.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: meridian/.nvmrc
           cache: pnpm
@@ -77,12 +77,12 @@ jobs:
 
       # The unit tests that touch the database need one with the schema in it;
       # the end-to-end suite builds its own again, from nothing.
-      - run: node scripts/prepare-e2e-db.js
+      - run: node scripts/prepare-e2e-db.ts
 
       - run: pnpm run verify
       - run: pnpm run verify:package
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: playwright-traces
@@ -94,11 +94,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4.4.1
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7.4.0
         with:
           context: meridian
           build-args: PUBLIC_ORIGIN=http://localhost:3000
@@ -139,13 +139,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: meridian/package.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: meridian/.nvmrc
           cache: pnpm
@@ -156,9 +156,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
 
-      - run: node ../meridian-course/verify.js
-      - run: node ../meridian-course/build.js
-      - run: node ../meridian-course/tools/check-dist.js
+      - run: node ../meridian-course/verify.ts
+      - run: node ../meridian-course/build.ts
+      - run: node ../meridian-course/tools/check-dist.ts
 
       # The committed `dist/` must be the one the build produces.
       - run: git -C .. diff --exit-code --stat -- meridian-course/dist

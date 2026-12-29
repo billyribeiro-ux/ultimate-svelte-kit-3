@@ -61,11 +61,11 @@
 				<a href={vanity}>@{published.artist.handle}</a>
 				<span class="mono">{published.bpm} bpm</span>
 				{#if published.remixOf}
-					<span
-						>remix of <a href={resolve('/(app)/p/[id]', { id: published.remixOf })}
-							>{published.remixOf}</a
-						></span
-					>
+					<span>
+						remix of <a href={resolve('/(app)/p/[id]', { id: published.remixOf })}>
+							{published.remixOf}
+						</a>
+					</span>
 				{/if}
 			</p>
 		</div>
@@ -98,9 +98,9 @@
 	</Player>
 
 	<div class="cluster">
-		<a class="btn btn--primary" href={resolve(`/(app)/studio?remix=${published.id}`)}
-			>Remix in the studio</a
-		>
+		<a class="btn btn--primary" href={resolve(`/(app)/studio?remix=${published.id}`)}>
+			Remix in the studio
+		</a>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a vanity address, as above -->
 		<a class="btn" href={vanity}>Vanity address</a>
 		{#if !compact}

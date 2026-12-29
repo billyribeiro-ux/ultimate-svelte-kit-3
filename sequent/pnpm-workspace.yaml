@@ -1,27 +1,16 @@
-# The workspace.
-#
-# Three runnable processes under `apps/`, and the code they share under
-# `packages/`. The split is not tidiness — it is enforcement.
-#
-# `packages/core` has no dependency on `packages/store`, and it cannot acquire
-# one without somebody editing a package.json and being asked why. That is the
-# whole point: the matching engine must not be able to reach a database, a
-# clock, or a network, and the surest way to guarantee that is to put it
-# somewhere those things do not exist.
+# Keep the ESLint parser's TypeScript 6 peer local to the lint workspace.
 packages:
-  - 'apps/*'
+  - 'tools/lint'
   - 'packages/*'
-
-# Keep the lockfile honest about what each package actually uses, rather than
-# letting a transitive dependency satisfy an undeclared import.
+  - 'apps/*'
 linkWorkspacePackages: true
+engineStrict: true
 
-# Releases younger than the global `minimumReleaseAge` that we have read the
-# changelogs for and want anyway. pnpm 12 appends to this list itself when an
-# install picks one, so the entries are a record of what was waved through, not
-# a wish list — remove one and the next install that resolves it waits for the
-# release to age. An entry the lockfile no longer resolves records nothing, and
-# goes when the upgrade that replaced it lands.
+# Only esbuild may run its installation script.
+allowBuilds:
+  esbuild: true
+
+# Exact exceptions reviewed against the December 29 release snapshot.
 minimumReleaseAgeExclude:
-  - '@types/node@24.19.2'
-  - eslint-plugin-svelte@3.23.1
+  - typescript-eslint@8.79.0
+  - '@typescript-eslint/*@8.79.0'

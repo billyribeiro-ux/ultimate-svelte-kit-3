@@ -233,7 +233,12 @@
 				{:else if panel === 'comments'}
 					<Comments boardId={loaded.id} {anchor} />
 				{:else}
-					<HistoryPanel boardId={loaded.id} {locale} readOnly={loaded.readOnly} />
+					<HistoryPanel
+						synchronized={sync?.status === 'live' && sync.queued === 0}
+						boardId={loaded.id}
+						{locale}
+						readOnly={loaded.readOnly}
+					/>
 				{/if}
 			</aside>
 		{/if}

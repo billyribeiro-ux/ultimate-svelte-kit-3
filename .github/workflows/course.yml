@@ -1,0 +1,19 @@
+name: Course and incident drill
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  books:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run verify
+      - run: git diff --exit-code && test -z "$(git ls-files --others --exclude-standard)"
+      - run: pnpm run capstone

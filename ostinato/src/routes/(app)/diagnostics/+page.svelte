@@ -78,15 +78,9 @@
 				<div>
 					<dt>New version?</dt>
 					<dd class="cluster">
-						<span class="mono"
-							>{updated.current
-								? 'yes'
-								: checked === null
-									? 'not checked'
-									: checked
-										? 'yes'
-										: 'no'}</span
-						>
+						<span class="mono">
+							{updated.current ? 'yes' : checked === null ? 'not checked' : checked ? 'yes' : 'no'}
+						</span>
 						<button type="button" class="btn btn--sm" onclick={check}>Check now</button>
 					</dd>
 				</div>
@@ -137,11 +131,11 @@
 								</td>
 							</tr>
 						{:else}
-							<tr
-								><td colspan="4" class="hint"
-									>No spans yet — use the app for a moment and come back.</td
-								></tr
-							>
+							<tr>
+								<td colspan="4" class="hint">
+									No spans yet — use the app for a moment and come back.
+								</td>
+							</tr>
 						{/each}
 					</tbody>
 				</table>

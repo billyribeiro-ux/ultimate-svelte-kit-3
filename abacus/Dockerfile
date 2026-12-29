@@ -17,15 +17,16 @@
 #   docker run -e SESSION_SECRET=… -e DATABASE_URL=file:/data/abacus.db \
 #              -v abacus-data:/data -p 3000:3000 abacus
 
-ARG NODE_VERSION=24.22.0
+ARG NODE_VERSION=26.15.1
 
 # ---------------------------------------------------------------------------
 FROM node:${NODE_VERSION}-slim AS deps
 WORKDIR /app
 
-# pnpm through corepack, pinned by `packageManager` in package.json.
-RUN corepack enable
+# pnpm from npm, pinned by `packageManager` in package.json.
+RUN npm install --global pnpm@12.31.0
 
+COPY tools/lint/package.json tools/lint/
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 # The lockfile is the contract: `--frozen-lockfile` fails the build if it
 # disagrees with package.json instead of silently resolving something newer.

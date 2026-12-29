@@ -10,9 +10,12 @@
 		boardId: string;
 		locale: Locale;
 		readOnly?: boolean;
+		// Checkpoints and restores operate on the server watermark. An optimistic
+		// edit still in the local outbox is absent from that history.
+		synchronized: boolean;
 	}
 
-	let { boardId, locale, readOnly = false }: Props = $props();
+	let { boardId, locale, synchronized, readOnly = false }: Props = $props();
 
 	const catalogue = requireMessages();
 	const t = $derived(catalogue());
@@ -29,6 +32,7 @@
 	let refusal = $state<string | null>(null);
 
 	async function restore(seq: number) {
+		if (!synchronized) return;
 		restoring = seq;
 		refusal = null;
 		try {
@@ -60,6 +64,7 @@
 	async function save(form: Pick<RemoteFormEnhanceInstance, 'element' | 'submit'>) {
 		refusal = null;
 		try {
+			if (!synchronized) return;
 			if (await form.submit()) form.element.reset();
 		} catch (thrown) {
 			refusal = isHttpError(thrown) ? thrown.body.message : t.errors.generic;
@@ -77,7 +82,7 @@
 				{...saveCheckpoint.fields.label.as('text')}
 				placeholder={t.history.checkpoint}
 			/>
-			<Button size="sm" type="submit">{t.history.checkpoint}</Button>
+			<Button size="sm" type="submit" disabled={!synchronized}>{t.history.checkpoint}</Button>
 		</form>
 
 		{#if saveCheckpoint.fields.issues()?.length}
@@ -109,7 +114,7 @@
 						<Button
 							size="sm"
 							variant="ghost"
-							disabled={restoring !== null}
+							disabled={!synchronized || restoring !== null}
 							onclick={() => restore(revision.seq)}
 						>
 							{restoring === revision.seq ? '…' : t.history.restore}

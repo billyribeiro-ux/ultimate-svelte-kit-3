@@ -16,7 +16,17 @@
  * ten stale states in a row. The mailbox holds at most one pending signal.
  */
 
-type Listener = () => void;
+export type Change = 'document' | 'presence';
+type Listener = (change: Change) => void;
+
+export function needsRead(
+	change: Change,
+	cached: number | undefined,
+	current: number,
+	enabled: boolean
+) {
+	return !enabled || change === 'document' || cached !== current;
+}
 
 const rooms = new Map<string, Set<Listener>>();
 
@@ -34,8 +44,8 @@ export function subscribe(tripId: string, listener: Listener): () => void {
 	};
 }
 
-export function publish(tripId: string): void {
-	for (const listener of rooms.get(tripId) ?? []) listener();
+export function publish(tripId: string, change: Change = 'document'): void {
+	for (const listener of rooms.get(tripId) ?? []) listener(change);
 }
 
 /** How many live queries are watching a trip right now. The diagnostics page reads it. */
@@ -50,26 +60,29 @@ export function liveRooms(): { tripId: string; watchers: number }[] {
 
 /**
  * A one-slot queue. `put` coalesces — a second signal before the first is
- * read replaces it — and `next` resolves with `true` for a signal or `null`
+ * read replaces it — and `next` resolves with its change kind or `null`
  * once the box is closed, which is how the generator that owns it knows the
  * request went away.
  */
 export class Mailbox {
-	#pending = false;
+	#pending: Change | null = null;
 	#closed = false;
 	#wake: (() => void) | null = null;
 
-	put(): void {
-		this.#pending = true;
+	put(change: Change): void {
+		// A later pointer movement must never hide a committed edit.
+		if (this.#closed) return;
+		if (this.#pending !== 'document') this.#pending = change;
 		this.#wake?.();
 	}
 
 	close(): void {
+		this.#pending = null;
 		this.#closed = true;
 		this.#wake?.();
 	}
 
-	async next(): Promise<true | null> {
+	async next(): Promise<Change | null> {
 		while (!this.#pending) {
 			if (this.#closed) return null;
 			await new Promise<void>((resolve) => {
@@ -77,7 +90,8 @@ export class Mailbox {
 			});
 			this.#wake = null;
 		}
-		this.#pending = false;
-		return true;
+		const change = this.#pending;
+		this.#pending = null;
+		return change;
 	}
 }

@@ -15,13 +15,12 @@
 	<p class="home__lede">A formula language with a parser and fifty functions, an engine that
 		recalculates only what changed, a grid that scrolls a million rows, passkeys,
 		a second person editing beside you, and the Dockerfile that ships it — built
-		from an empty folder, using every part of Svelte 5 and SvelteKit 3 that earns
-		its place, including everything the September and October 2026 releases added. A
-		spreadsheet is where reactivity was invented, and every chapter says so.</p>
+		from an empty folder. Compare an incremental engine with Svelte reactivity,
+		then use a mutable derived draft to keep unsaved edits isolated.</p>
 
 	<div class="home__meta">
-		<span>39 chapters</span>
-		<span>Svelte 5.57</span><span>SvelteKit 3</span><span>Passkeys</span><span>adapter-node</span>
+		<span>40 chapters</span>
+		<span>Svelte 5.63</span><span>SvelteKit 3</span><span>Passkeys</span><span>adapter-node</span>
 	</div>
 
 	<a class="home__start" href="what-we-are-building.html">Start chapter 01 →</a>
@@ -51,7 +50,7 @@
 				<span class="card__num">03</span>
 				<span class="card__body">
 					<span class="card__title">The map: every feature, and where it earns its place</span>
-					<span class="card__summary">A list of everything in Svelte 5 and SvelteKit 3 that Abacus uses — runes, snippets, attachments, remote functions, live queries, hooks, the environment layer, the September and October 2026 additions — and the chapter where each one is for something.</span>
+					<span class="card__summary">A list of everything in Svelte 5 and SvelteKit 3 that Abacus uses — runes, snippets, attachments, remote functions, live queries, hooks, the environment layer, the September and December 2026 additions — and the chapter where each one is for something.</span>
 				</span>
 			</a>
 		</li>
@@ -376,6 +375,15 @@
 				<span class="card__body">
 					<span class="card__title">Where next</span>
 					<span class="card__summary">How the project was scaffolded and checked, the <code>verify</code> gate, and five directions it could go: charts, conditional formatting, a shared broadcaster, an interval tree, spilling.</span>
+				</span>
+			</a>
+		</li>
+		<li>
+			<a class="card" href="engineering-review.html">
+				<span class="card__num">40</span>
+				<span class="card__body">
+					<span class="card__title">Protect a cell draft from stale references</span>
+					<span class="card__summary">Open /lesson and src/lib/lesson/draft.svelte.ts. Compare a saved value, an editable draft and a committed edit. Predict whether changing a reference captured before Reset can still change what the user sees.</span>
 				</span>
 			</a>
 		</li></ol>

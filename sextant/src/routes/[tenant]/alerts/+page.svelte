@@ -351,8 +351,9 @@
 		</div>
 
 		<div class="form__actions">
-			<button type="submit" class="btn btn--primary">{rule ? 'Save changes' : 'Create rule'}</button
-			>
+			<button type="submit" class="btn btn--primary">
+				{rule ? 'Save changes' : 'Create rule'}
+			</button>
 		</div>
 	</form>
 {/snippet}

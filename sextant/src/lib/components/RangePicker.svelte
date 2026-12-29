@@ -51,29 +51,37 @@
 			class="btn btn--sm btn--icon"
 			{disabled}
 			aria-label="Earlier"
-			onclick={() => (value = shift(range, -0.5))}>‹</button
+			onclick={() => (value = shift(range, -0.5))}
 		>
+			‹
+		</button>
 		<button
 			type="button"
 			class="btn btn--sm btn--icon"
 			{disabled}
 			aria-label="Zoom out"
-			onclick={() => (value = zoom(range, 2))}>−</button
+			onclick={() => (value = zoom(range, 2))}
 		>
+			−
+		</button>
 		<button
 			type="button"
 			class="btn btn--sm btn--icon"
 			{disabled}
 			aria-label="Zoom in"
-			onclick={() => (value = zoom(range, 0.5))}>+</button
+			onclick={() => (value = zoom(range, 0.5))}
 		>
+			+
+		</button>
 		<button
 			type="button"
 			class="btn btn--sm btn--icon"
 			{disabled}
 			aria-label="Later"
-			onclick={() => (value = shift(range, 0.5))}>›</button
+			onclick={() => (value = shift(range, 0.5))}
 		>
+			›
+		</button>
 	</div>
 
 	<div class="picker__menu">

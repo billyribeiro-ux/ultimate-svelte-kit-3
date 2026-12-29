@@ -24,8 +24,9 @@
 			<a
 				class="btn btn--primary"
 				href={resolve(`/(app)/sheet/local?template=${data.template.slug}`)}
-				>Open a copy — no account</a
 			>
+				Open a copy — no account
+			</a>
 			<!--
 				THE SAVE BUTTON ARRIVES WITH JAVASCRIPT
 				This page is prerendered: built once, for nobody in particular, so

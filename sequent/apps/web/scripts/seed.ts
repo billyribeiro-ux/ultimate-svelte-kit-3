@@ -31,7 +31,7 @@ import { runEngine } from '@sequent/engine';
  * The same `DATABASE_URL` every other process reads.
  *
  * Hardcoding `sequent.db` here would seed a file relative to *this* script's
- * working directory, which is not where the engine looks. See `scripts/paths.js`
+ * working directory, which is not where the engine looks. See `scripts/paths.ts`
  * — a relative database path is the multi-process bug that fails silently,
  * because SQLite creates the missing file instead of complaining.
  */

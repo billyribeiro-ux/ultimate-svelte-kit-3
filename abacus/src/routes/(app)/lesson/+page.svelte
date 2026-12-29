@@ -69,6 +69,8 @@
 
 	const show = (value: unknown) =>
 		value === null ? '' : value instanceof ErrorValue ? value.code : String(value);
+	import { createDraft } from '#lib/lesson/draft.svelte.ts';
+	const draft = createDraft('10');
 </script>
 
 <svelte:head>
@@ -144,9 +146,9 @@
 											a $derived goes to the boundary of the effect that created it — this
 											page — not to one around the markup that read it.
 										-->
-										<output class={['shown', { error: cell.value instanceof ErrorValue }]}
-											>{show(cell.value)}</output
-										>
+										<output class={['shown', { error: cell.value instanceof ErrorValue }]}>
+											{show(cell.value)}
+										</output>
 									</td>
 								{/each}
 							</tr>
@@ -160,6 +162,25 @@
 		</div>
 
 		<div class="prose stack">
+			<h3>An isolated draft</h3>
+			<p>
+				Change this separate example. The draft reacts immediately. Save publishes the value and
+				Discard creates a fresh copy of the last saved value.
+			</p>
+			<label>Draft cell <input bind:value={draft.current.input} /></label>
+			<p aria-live="polite">
+				Saved value {draft.saved} · Revision {draft.current.revision} · {draft.dirty
+					? 'Unsaved'
+					: 'Saved'}
+			</p>
+			<div>
+				<button type="button" disabled={!draft.dirty} onclick={() => draft.commit()}>
+					Save draft
+				</button>
+				<button type="button" disabled={!draft.dirty} onclick={() => draft.reset()}>
+					Discard draft
+				</button>
+			</div>
 			<h3>Try these</h3>
 			<ul>
 				<li>

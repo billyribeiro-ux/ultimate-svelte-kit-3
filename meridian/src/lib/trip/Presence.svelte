@@ -59,9 +59,9 @@
 		{/each}
 		{#if more > 0}
 			<li class="presence__chip presence__more" title={rest}>
-				<span class="presence__avatar presence__avatar--more tabular" aria-hidden="true"
-					>+{more}</span
-				>
+				<span class="presence__avatar presence__avatar--more tabular" aria-hidden="true">
+					+{more}
+				</span>
 				<span class="visually-hidden">{rest}</span>
 			</li>
 		{/if}

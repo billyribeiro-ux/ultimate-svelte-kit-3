@@ -6,12 +6,12 @@ import { sveltekit } from '@sveltejs/kit/vite';
  * A LIBRARY'S CONFIG, IN SVELTEKIT 3
  * ==================================
  *
- * `svelte-package` used to read `svelte.config.js` for the preprocessors and
- * the aliases it needed. SvelteKit 3 has no such file, so `@sveltejs/package`
- * 3 asks Vite instead: it calls `resolveConfig()` on this file, finds the
- * `sveltekit()` plugin, and reads its options back. That is why a package with
- * no `src/routes` to speak of still has a `vite.config.ts` with the SvelteKit
- * plugin in it — the plugin *is* the configuration.
+ * This file configures the sandbox and the two Vitest projects.
+ * Packaging is a separate operation. Version 4 of `@sveltejs/package`
+ * reads package imports from the manifest and uses TypeScript 7.
+ * Its runtime output goes to dist/src, and declarations go to dist/types.
+ * Check both entry points against a packed copy. A sandbox import alone
+ * cannot detect a missing declaration in the published tarball.
  *
  * There is no adapter, because nothing here is ever deployed. `src/routes` is
  * a sandbox page for trying the components while developing them.

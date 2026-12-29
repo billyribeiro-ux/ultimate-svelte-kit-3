@@ -7,9 +7,9 @@ updates every open browser when somebody books, honest time zone handling, and
 a database schema that makes double-booking impossible to write rather than
 merely unlikely.
 
-Requires **Node 24.22.0** (the current LTS, pinned in `.nvmrc` and `engines`)
-and **pnpm 12.14.0** (pinned in `packageManager`, so Corepack picks it for you).
-Built on SvelteKit 3.1.0, Svelte 5.57, Vite 8 and Vitest 5.
+Requires **Node 26.15.1** (the current LTS, pinned in `.nvmrc` and `engines`)
+and **pnpm 12.31.0** (pinned in `packageManager`, install with npm install -g pnpm@12.31.0).
+Built on SvelteKit 3.7.0, Svelte 5.63, Vite 8 and Vitest 5.
 
 ## Quick start
 
@@ -93,7 +93,7 @@ Locally, `.env` supplies everything. The e2e suite sets its own variables in
 
 ## Toolchain notes
 
-- `pnpm install` is clean, with no peer warnings: Better Auth 1.7.10 lists
+- `pnpm install` is clean, with no peer warnings: Better Auth 1.7.32 lists
   `@sveltejs/kit ^3` in its own peer range, so the rule that used to widen it
   is gone from `pnpm-workspace.yaml`.
 - pnpm 12 holds back packages younger than a day; the three it excluded when the

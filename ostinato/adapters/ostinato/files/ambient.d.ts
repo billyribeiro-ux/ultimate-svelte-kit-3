@@ -27,5 +27,5 @@ declare module 'ENTRIES' {
 }
 
 declare module 'PARTITION' {
-	export { pick } from '../partition.js';
+	export { pick } from '../partition.ts';
 }

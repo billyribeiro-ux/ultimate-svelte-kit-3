@@ -9,9 +9,8 @@ Project 7 of _Ultimate SvelteKit 3_. Its course is in `../abacus-course`.
 
 ## Toolchain
 
-Node 24.22 LTS (`.nvmrc`, `engines`), pnpm 12.14.0 (`packageManager`, so
-`corepack` picks it), SvelteKit 3.1.0 on Svelte 5.57, Vite 8.3, Vitest 5,
-TypeScript 6 and Playwright 1.64. Every version is pinned by `pnpm-lock.yaml`;
+Node 26.15.1 LTS (`.nvmrc`, `engines`), pnpm 12.31.0 (`packageManager`), SvelteKit 3.7.0 on Svelte 5.63, Vite 8.4, Vitest 5,
+TypeScript 7.1 and Playwright 1.66. Every version is pinned by `pnpm-lock.yaml`;
 `pnpm install --frozen-lockfile` is what the Dockerfile and CI run.
 
 ## Run it
@@ -65,7 +64,7 @@ code.
 | `src/lib/remote`                       | Every server call: `query`, `query.live`, `command`, `form`, `requested().refreshAll()`                          |
 | `src/lib/lesson`                       | The same engine written out of `$derived`, for the lesson page                                                   |
 | `src/hooks.server.ts` / `src/hooks.ts` | `sequence`, a font `preload` filter, a per-route `frame-ancestors`, `handleError` by `kind`, `init`, `transport` |
-| `scripts/`                             | `migrate.ts` (what the container runs), `seed.ts`, `prepare-e2e-db.js`                                           |
+| `scripts/`                             | `migrate.ts` (what the container runs), `seed.ts`, `prepare-e2e-db.ts`                                           |
 | `e2e/`                                 | Twenty-seven scenarios on desktop and a Pixel 7 profile, including real passkeys and two browsers on one sheet   |
 
 ## Environment

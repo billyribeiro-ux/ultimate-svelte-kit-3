@@ -187,9 +187,9 @@
 					once from `data` and holds edits the server turned down, so the honest
 					way back is to build it again from what the server kept.
 				-->
-				<button type="button" class="btn btn--sm btn--primary" onclick={() => location.reload()}
-					>Reload</button
-				>
+				<button type="button" class="btn btn--sm btn--primary" onclick={() => location.reload()}>
+					Reload
+				</button>
 			{:else if !stream.connected && everConnected}
 				<button type="button" class="btn btn--sm btn--ghost" onclick={reconnect}>Reconnect</button>
 			{/if}
@@ -280,14 +280,16 @@
 							{record.published ? 'Unpublish' : 'Publish'}
 						</button>
 						{#if record.published}
-							<a class="btn btn--sm" href={resolve('/(app)/s/[id]', { id: initial.sheet.id })}
-								>View</a
-							>
+							<a class="btn btn--sm" href={resolve('/(app)/s/[id]', { id: initial.sheet.id })}>
+								View
+							</a>
 							<button
 								type="button"
 								class="btn btn--sm btn--ghost"
-								onclick={() => copy(publishedUrl)}>Copy public link</button
+								onclick={() => copy(publishedUrl)}
 							>
+								Copy public link
+							</button>
 						{/if}
 					</div>
 				{/if}

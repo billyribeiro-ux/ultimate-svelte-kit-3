@@ -18,7 +18,7 @@
 		method="POST"
 		action="?/signIn"
 		class="card"
-		use:enhance={({ formElement }) => {
+		{@attach enhance(({ formElement }) => {
 			submitting = true;
 			return async ({ update }) => {
 				/*
@@ -53,7 +53,7 @@
 				const password = formElement.querySelector<HTMLInputElement>('input[type="password"]');
 				if (password) password.value = '';
 			};
-		}}
+		})}
 	>
 		<h1>Sextant</h1>
 		<p class="lede">Sign in to your workspace.</p>

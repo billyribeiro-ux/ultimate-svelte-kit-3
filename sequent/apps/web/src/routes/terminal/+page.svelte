@@ -275,14 +275,18 @@
 					type="button"
 					class={['buy', { active: ticket.side === 'buy' }]}
 					onclick={() => (ticket.side = 'buy')}
-					aria-pressed={ticket.side === 'buy'}>Buy</button
+					aria-pressed={ticket.side === 'buy'}
 				>
+					Buy
+				</button>
 				<button
 					type="button"
 					class={['sell', { active: ticket.side === 'sell' }]}
 					onclick={() => (ticket.side = 'sell')}
-					aria-pressed={ticket.side === 'sell'}>Sell</button
+					aria-pressed={ticket.side === 'sell'}
 				>
+					Sell
+				</button>
 			</div>
 
 			<label>
@@ -322,8 +326,9 @@
 					<li class="row small">
 						<span
 							class={['mono', { up: trade.aggressor === 'buy', down: trade.aggressor === 'sell' }]}
-							>{trade.label}</span
 						>
+							{trade.label}
+						</span>
 						<span class="mono faint">{trade.quantity.toLocaleString('en-GB')}</span>
 						<span class="faint">{trade.aggressor ?? 'auction'}</span>
 					</li>
@@ -391,8 +396,10 @@
 										type="button"
 										class="link"
 										onclick={() => void cancel(order.clientOrderId)}
-										aria-label="Cancel {order.clientOrderId}">Cancel</button
+										aria-label="Cancel {order.clientOrderId}"
 									>
+										Cancel
+									</button>
 								{/if}
 							</td>
 						</tr>
@@ -491,8 +498,10 @@
 								onclick={() => {
 									void getMyPositions().refresh();
 									reset();
-								}}>Try again</button
+								}}
 							>
+								Try again
+							</button>
 						</p>
 					{:else}
 						<!-- The venue answering — "Sign in to continue." — which another

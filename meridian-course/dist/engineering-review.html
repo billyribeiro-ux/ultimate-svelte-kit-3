@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Define the contract for a live trip — Building Meridian</title>
+<meta name="description" content="A reader loses access while still connected. Another reader moves a pointer during a save. List the independent facts required for every yield of watchTrip in src/lib/remote/live.remote.ts. Distinguish identity, current permission, document version and transient presence.">
+<link rel="stylesheet" href="course.css">
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="topbar">
+	<a class="topbar__home" href="index.html">
+		<span class="topbar__mark" aria-hidden="true"></span>
+		<span>Building Meridian</span>
+	</a>
+	<div class="topbar__progress" role="group" aria-label="Progress">
+		<span class="topbar__count">52 / 53</span>
+		<div class="topbar__bar"><div class="topbar__fill" style="width: 98.11320754716981%"></div></div>
+	</div>
+	<button class="topbar__menu" type="button" data-toggle-nav aria-expanded="false" aria-controls="chapter-nav">Chapters</button>
+</header>
+
+<div class="shell">
+	<nav class="sidebar" id="chapter-nav" aria-label="Chapters">
+		<p class="sidebar__title">Chapters</p>
+		<ol class="toc"><li><a href="what-we-are-building.html"><span class="toc__num">01</span><span>What we are building</span></a></li><li><a href="the-workspace.html"><span class="toc__num">02</span><span>A workspace of two</span></a></li><li><a href="the-toolchain.html"><span class="toc__num">03</span><span>The toolchain: sv, the checks, and the agent beside you</span></a></li><li><a href="the-config.html"><span class="toc__num">04</span><span>One file to configure everything</span></a></li><li><a href="the-map-of-features.html"><span class="toc__num">05</span><span>The map: every feature, every library, and where it lives</span></a></li><li><a href="geodesy-for-humans.html"><span class="toc__num">06</span><span>Geodesy for humans</span></a></li><li><a href="a-route-as-a-class.html"><span class="toc__num">07</span><span>A route as a class, in a library</span></a></li><li><a href="two-components-for-any-app.html"><span class="toc__num">08</span><span>Two components for any app</span></a></li><li><a href="packaging-and-proving.html"><span class="toc__num">09</span><span>Packaging a Svelte library, and proving it</span></a></li><li><a href="ids-dates-and-money.html"><span class="toc__num">10</span><span>Ids, dates and money</span></a></li><li><a href="splitting-fairly.html"><span class="toc__num">11</span><span>Splitting fairly, to the cent</span></a></li><li><a href="the-itinerary-as-data.html"><span class="toc__num">12</span><span>The itinerary as data</span></a></li><li><a href="schemas-with-valibot.html"><span class="toc__num">13</span><span>Schemas with valibot, and who may do what</span></a></li><li><a href="the-database.html"><span class="toc__num">14</span><span>The database: seven tables and Better Auth’s four</span></a></li><li><a href="environment-and-hooks.html"><span class="toc__num">15</span><span>Environment and hooks</span></a></li><li><a href="identity-with-better-auth.html"><span class="toc__num">16</span><span>Identity with Better Auth</span></a></li><li><a href="remote-functions-the-reads.html"><span class="toc__num">17</span><span>Remote functions: the reads</span></a></li><li><a href="remote-functions-the-writes.html"><span class="toc__num">18</span><span>Remote functions: the writes</span></a></li><li><a href="live-collaboration.html"><span class="toc__num">19</span><span>Live collaboration: a room, a mailbox and a generator</span></a></li><li><a href="invites-and-membership.html"><span class="toc__num">20</span><span>Invites and membership</span></a></li><li><a href="three-languages-with-paraglide.html"><span class="toc__num">21</span><span>Three languages with Paraglide</span></a></li><li><a href="dates-and-money-in-a-locale.html"><span class="toc__num">22</span><span>Dates, money and distances in a locale</span></a></li><li><a href="the-design-system.html"><span class="toc__num">23</span><span>The design system</span></a></li><li><a href="motion-with-intent.html"><span class="toc__num">24</span><span>Motion with intent</span></a></li><li><a href="the-shell.html"><span class="toc__num">25</span><span>The shell: a root that knows nobody</span></a></li><li><a href="the-trip-page.html"><span class="toc__num">26</span><span>The trip page: one await, one state object, one stream</span></a></li><li><a href="the-itinerary.html"><span class="toc__num">27</span><span>The itinerary: days you can drag</span></a></li><li><a href="the-command-palette.html"><span class="toc__num">28</span><span>The command palette</span></a></li><li><a href="the-map.html"><span class="toc__num">29</span><span>The map with no tile server</span></a></li><li><a href="the-globe.html"><span class="toc__num">30</span><span>The globe: Threlte, on demand</span></a></li><li><a href="expenses-with-tanstack-and-layerchart.html"><span class="toc__num">31</span><span>Expenses: a headless table, two charts, and the settle-up</span></a></li><li><a href="notes-with-tiptap-through-an-attachment.html"><span class="toc__num">32</span><span>Notes: Tiptap through an attachment</span></a></li><li><a href="companions-presence-and-settings.html"><span class="toc__num">33</span><span>Companions, presence, the join page and settings</span></a></li><li><a href="signing-in-and-up.html"><span class="toc__num">34</span><span>Signing in and up</span></a></li><li><a href="trips-and-a-new-trip.html"><span class="toc__num">35</span><span>The trips list and a new trip</span></a></li><li><a href="guides-prerendered-with-mdsvex.html"><span class="toc__num">36</span><span>Guides: Markdown, prerendered, no JavaScript</span></a></li><li><a href="explore-and-diagnostics.html"><span class="toc__num">37</span><span>Explore, and diagnostics</span></a></li><li><a href="embedding-a-trip.html"><span class="toc__num">38</span><span>Embedding a trip: a frame and a custom element</span></a></li><li><a href="the-offline-itinerary.html"><span class="toc__num">39</span><span>The offline itinerary</span></a></li><li><a href="choosing-libraries.html"><span class="toc__num">40</span><span>The survey: what was chosen, what was rejected, and why</span></a></li><li><a href="the-headless-pattern.html"><span class="toc__num">41</span><span>The headless pattern: Bits UI and TanStack Table</span></a></li><li><a href="the-wrapper-pattern.html"><span class="toc__num">42</span><span>The wrapper pattern, and when to write an attachment instead</span></a></li><li><a href="reactivity-utilities.html"><span class="toc__num">43</span><span>Reactivity utilities: <code>svelte/reactivity</code>, runed, and the line between them</span></a></li><li><a href="unit-and-browser-tests.html"><span class="toc__num">44</span><span>Unit and browser tests: two Vitest projects, one command</span></a></li><li><a href="what-the-compiler-says.html"><span class="toc__num">45</span><span>What the compiler says: warnings, errors and the codes that name them</span></a></li><li><a href="end-to-end.html"><span class="toc__num">46</span><span>End to end: the built server, two viewports, two people</span></a></li><li><a href="security-headers-and-csp.html"><span class="toc__num">47</span><span>Security: the policy, the headers, the redirect and the one framed route</span></a></li><li><a href="deploying.html"><span class="toc__num">48</span><span>Deploying: three stages, one process, a health check and a pipeline that runs the container</span></a></li><li><a href="migrating-a-major.html"><span class="toc__num">49</span><span>Migrating a major: the routine, the record, and a dependency still on Svelte 4</span></a></li><li><a href="what-i-would-do-next.html"><span class="toc__num">50</span><span>What I would do next, and what you now know</span></a></li><li><a href="the-exit-criteria.html"><span class="toc__num">51</span><span>The exit criteria: what a DPE 8++ in Svelte can do</span></a></li><li><a href="engineering-review.html" aria-current="page"><span class="toc__num">52</span><span>Define the contract for a live trip</span></a></li><li><a href="incident-drill.html"><span class="toc__num">53</span><span>The pointer storm across Meridian and Sextant</span></a></li></ol>
+	</nav>
+
+	<main class="content" id="content">
+		<article>
+			<p class="eyebrow">Chapter 52</p>
+			<h1>Define the contract for a live trip</h1>
+			<p class="lede">A reader loses access while still connected. Another reader moves a pointer during a save. List the independent facts required for every yield of watchTrip in src/lib/remote/live.remote.ts. Distinguish identity, current permission, document version and transient presence.</p>
+			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
+			<h3 id="brief">Reproduce the problem</h3>
+<p>A reader loses access while still connected. Another reader moves a pointer during a save. List the independent facts required for every yield of watchTrip in src/lib/remote/live.remote.ts. Distinguish identity, current permission, document version and transient presence.</p>
+<h3 id="implementation">Build the change in TypeScript</h3>
+<p>Extend the typed change model in src/lib/server/live.ts with a design for permission invalidation. Demonstrate how to terminate a revoked subscription even when no pointer moves. Keep cache lifetime per subscription and make the abort path release its listener.</p>
+
+<figure class="code">
+	<figcaption>
+		<span class="code__file">src/lib/server/live.spec.ts<span class="code__lines">:1-29</span></span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code class="lang-ts">import { describe, it, expect } from 'vitest';
+import { Mailbox, needsRead, subscribe, publish, watchers } from './live.ts';
+
+describe('per-subscriber snapshot reuse', () =&gt; {
+	it('never reuses on a cache miss, version change, document signal or rollback', () =&gt; {
+		expect(needsRead('presence', undefined, 1, true)).toBe(true);
+		expect(needsRead('presence', 1, 2, true)).toBe(true);
+		expect(needsRead('document', 2, 2, true)).toBe(true);
+		expect(needsRead('presence', 2, 2, false)).toBe(true);
+		expect(needsRead('presence', 2, 2, true)).toBe(false);
+	});
+	it('retains edits across a burst in either order and releases the listener', async () =&gt; {
+		const box = new Mailbox();
+		const leave = subscribe('room', (event) =&gt; box.put(event));
+		publish('room', 'presence');
+		publish('room');
+		publish('room', 'presence');
+		expect(await box.next()).toBe('document');
+		const waiting = box.next();
+		publish('room', 'presence');
+		expect(await waiting).toBe('presence');
+		leave();
+		expect(watchers('room')).toBe(0);
+		const last = box.next();
+		box.close();
+		box.put('document');
+		expect(await last).toBeNull();
+	});
+});</code></pre>
+</figure>
+<p>Read the test as a policy table. The mailbox owns one pending change per subscriber. Close ends the pending read. Neither the cache key nor the change kind proves that the viewer still has permission.</p>
+<h3 id="proof">Try to disprove the design</h3>
+<p>Start with live.spec.ts. Permute a save and a burst of presence events. Revoke access between yields and prove a former member receives no later document. Test a disconnected client and a changed version even if the signal says presence. Compare with e2e/collab.e2e.ts.</p>
+<p>Run these commands in the prepared project directory. Use the project README for the local database and browser setup.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm run check
+pnpm run lint
+pnpm run test:unit --run
+pnpm run test:e2e</code></pre>
+</figure>
+<h3 id="review">Prepare the review</h3>
+<p>Submit a sequence diagram and test output. Price the memory cost at 1000 subscribers to a 200 KiB document, including which objects may be shared. State whether you would ship a process-local room registry on two replicas and who owns the migration.</p>
+<p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>
+<h3 id="score">Score the submission out of ten</h3>
+<p>Award up to two points each for the reproduction, typed design, negative tests, measured evidence and rollback plan. Give one for an explained claim and two for an independently repeatable demonstration. Pass at eight with no zero. A breach of the stated data or access invariant blocks release at any score.</p>
+
+<aside class="callout callout--why">
+	<h4>Compare after submitting</h4>
+	<p>A thousand independent copies cost roughly 195 MiB before object overhead. A document signal must dominate a pointer signal. Rechecking access at each wake bounds what can be sent, but immediate revocation also requires a wake source. Separate that requirement from the read optimisation in the incident drill.</p>
+</aside>
+
+<aside class="callout callout--check">
+	<h4>Checkpoint</h4>
+	<p>Can another engineer reproduce the failure, verify the change and safely back it out using only your handoff?</p>
+</aside>
+		</article>
+
+		<nav class="pager" aria-label="Chapter navigation">
+			<a class="pager__link pager__link--prev" href="the-exit-criteria.html">
+				<span class="pager__dir">← Previous</span>
+				<span class="pager__title">The exit criteria: what a DPE 8++ in Svelte can do</span>
+			</a>
+			<a class="pager__link pager__link--next" href="incident-drill.html">
+				<span class="pager__dir">Next →</span>
+				<span class="pager__title">The pointer storm across Meridian and Sextant</span>
+			</a>
+		</nav>
+	</main>
+</div>
+
+<script>
+	// Copy buttons. Progressive enhancement — the code is selectable without them.
+	document.addEventListener('click', async (event) => {
+		const button = event.target.closest('[data-copy]');
+		if (!button) return;
+		const code = button.closest('figure').querySelector('code');
+		try {
+			await navigator.clipboard.writeText(code.innerText);
+			button.textContent = 'Copied';
+			setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+		} catch {
+			button.textContent = 'Press Ctrl+C';
+		}
+	});
+
+	// Mobile chapter drawer.
+	const toggle = document.querySelector('[data-toggle-nav]');
+	const sidebar = document.getElementById('chapter-nav');
+	toggle?.addEventListener('click', () => {
+		const open = sidebar.classList.toggle('is-open');
+		toggle.setAttribute('aria-expanded', String(open));
+	});
+
+	// Left/right arrow keys move between chapters, unless you're typing.
+	document.addEventListener('keydown', (event) => {
+		if (event.metaKey || event.ctrlKey || event.altKey) return;
+		if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
+		if (event.key === 'ArrowLeft') document.querySelector('.pager__link--prev[href]')?.click();
+		if (event.key === 'ArrowRight') document.querySelector('.pager__link--next[href]')?.click();
+	});
+</script>
+</body>
+</html>

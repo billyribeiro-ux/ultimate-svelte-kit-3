@@ -1,10 +1,10 @@
 # Building StrikeFlow — a SvelteKit 3 course
 
-A 37-chapter build-along course that takes you from **never having written code** to
+A 38-chapter build-along course that takes you from **never having written code** to
 the tested, deployable marketing site in `../strikeflow-site`.
 
 It starts from absolute zero — what a browser does, what a tag is, what a function is —
-and ends with a cinematic motion system and an automated test suite. Every explanation
+and ends with a measured engineering review of signup limits. Every explanation
 is in plain English, at the depth a principal engineer would actually reason at.
 
 ## Reading it
@@ -23,25 +23,25 @@ back, and Ctrl+F all work. Left and right arrow keys move between chapters.
 ## Rebuilding it
 
 The chapter text lives in `content/`, split into five files purely to keep each a
-manageable size. `build.js` turns them into HTML.
+manageable size. `build.ts` turns them into HTML.
 
 ```bash
-node strikeflow-course/build.js
-node strikeflow-course/verify.js
+node strikeflow-course/build.ts
+node strikeflow-course/verify.ts
 ```
 
 ```
 strikeflow-course/
-  build.js            Generates dist/ from content/
-  verify.js           Checks every quoted block in dist/ against ../strikeflow-site
+  build.ts            Generates dist/ from content/ and ../tools/assessment.ts
+  verify.ts           Checks every quoted block in dist/ against ../strikeflow-site
   course.css          Styles for the generated pages
   content/
-    index.js          Assembles all parts into the final reading order
-    part0.js          Chapters 01–06  — foundations: the web, HTML, CSS, JS, Node, Vite
-    part1.js          Chapters 07–13  — setup, SvelteKit 3, TypeScript, fonts, tokens
-    part2.js          Chapters 14–23  — data, environment, SEO, UI, charts
-    part3.js          Chapters 24–30, 35–37 — pages, lead capture, content, tests, shipping
-    part4.js          Chapters 31–34  — cinematic motion
+    index.ts          Assembles all parts into the final reading order
+    part0.ts          Chapters 01–06  — foundations: the web, HTML, CSS, JS, Node, Vite
+    part1.ts          Chapters 07–13  — setup, SvelteKit 3, TypeScript, fonts, tokens
+    part2.ts          Chapters 14–23  — data, environment, SEO, UI, charts
+    part3.ts          Chapters 24–30, 35–37 — pages, lead capture, content, tests, shipping
+    part4.ts          Chapters 31–34  — cinematic motion
   dist/               Generated output (committed, so it works on clone)
 ```
 
@@ -49,7 +49,7 @@ strikeflow-course/
 
 The course quotes `../strikeflow-site`, and a quote that drifts from the code it
 quotes is worse than no quote: it still reads correctly, and it is simply no longer
-what the project does. `verify.js` reads the built pages in `dist/` and fails, listing
+what the project does. `verify.ts` reads the built pages in `dist/` and fails, listing
 each block, unless every block labelled with a path is in that file, compared whole
 line by whole line:
 
@@ -72,7 +72,7 @@ way on purpose. Run it after every rebuild, and whenever the project changes.
 ## Adding or editing a chapter
 
 Chapters are plain data. Slugs contain **no numbers** — chapter numbers come from
-position in the array in `content/index.js`, so inserting a chapter anywhere renumbers
+position in the array in `content/index.ts`, so inserting a chapter anywhere renumbers
 everything automatically and never leaves a stale filename behind.
 
 Each chapter is an object with a `slug`, `title`, optional `summary` and `goal`, and an
@@ -89,7 +89,7 @@ array of content blocks:
 		{ type: 'h3', id: 'anchor', text: 'A subheading' },
 		{ type: 'ul', items: ['One', 'Two'] },
 		{ type: 'ol', items: ['First', 'Second'] },
-		{ type: 'code', file: 'src/thing.ts', lang: 'ts', code: 'const x = 1;' }, // quoted: verify.js checks it
+		{ type: 'code', file: 'src/thing.ts', lang: 'ts', code: 'const x = 1;' }, // quoted: verify.ts checks it
 		{ type: 'code', file: 'the difference', lang: 'ts', code: '…' }, // not a path: an illustration
 		{ type: 'terminal', code: 'pnpm run dev' },
 		{ type: 'note', text: 'A neutral aside.' },

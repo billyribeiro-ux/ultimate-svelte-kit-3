@@ -22,9 +22,9 @@
 <div class="embed">
 	<SheetTable rendered={data.rendered} caption={data.published.title} />
 	<p class="embed__foot hint">
-		<a href={resolve('/(app)/s/[id]', { id: data.published.id })} target="_blank" rel="noopener"
-			>{data.published.title}</a
-		>
+		<a href={resolve('/(app)/s/[id]', { id: data.published.id })} target="_blank" rel="noopener">
+			{data.published.title}
+		</a>
 		· by {data.published.owner} · made with Abacus
 	</p>
 </div>

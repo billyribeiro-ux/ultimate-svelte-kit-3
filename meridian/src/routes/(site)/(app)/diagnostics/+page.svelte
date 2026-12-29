@@ -116,9 +116,9 @@
 								</td>
 								<td class="num tabular">{millis.format(span.duration)} ms</td>
 								<td>
-									<span class={['chip', { 'chip--coral': !span.ok }]}
-										>{span.ok ? 'ok' : 'error'}</span
-									>
+									<span class={['chip', { 'chip--coral': !span.ok }]}>
+										{span.ok ? 'ok' : 'error'}
+									</span>
 								</td>
 								<td><code class="muted">{span.traceId.slice(0, 8)}</code></td>
 							</tr>

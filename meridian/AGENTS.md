@@ -1,8 +1,8 @@
 ## Project Configuration
 
-- **Language**: TypeScript 6.0 (the newest major SvelteKit 3, svelte-check and typescript-eslint support; 7 is not yet)
-- **Toolchain**: Node 24.22.0 (`.nvmrc`, the current LTS), pnpm 12.14.0 (`packageManager`), SvelteKit 3.1.0, Svelte 5.57, Vite 8.3, Vitest 5, Playwright 1.64 — as of October 2026
-- **Package Manager**: pnpm (a workspace: the app at the root, the `@meridian/waypoint` library in `packages/waypoint`). One peer warning is allowed on purpose in `pnpm-workspace.yaml`; the comment there says which and why.
+- **Language**: TypeScript 7.1.2. TypeScript 6.0.3 is isolated in tools/lint for the parser peer.
+- **Toolchain**: Node 26.15.1, pnpm 12.31.0, SvelteKit 3.7.0, Svelte 5.63.0, Vite 8.4.6, Vitest 5.1.2 and Playwright 1.66.1 as of December 29, 2026.
+- **Package Manager**: pnpm workspace with the app at the root, packages/waypoint and tools/lint. Run `pnpm peers check` when upgrading.
 - **Add-ons**: experimental, prettier, eslint, vitest, playwright, sveltekit-adapter, drizzle, better-auth, mdsvex, paraglide, ai-tools, enhanced-img
 
 ---

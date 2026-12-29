@@ -166,8 +166,9 @@
 						{/if}
 
 						<Command.Group>
-							<Command.GroupHeading class="cmd__heading">{m.palette_actions()}</Command.GroupHeading
-							>
+							<Command.GroupHeading class="cmd__heading">
+								{m.palette_actions()}
+							</Command.GroupHeading>
 							<Command.GroupItems>
 								{#if editable}
 									<Command.Item

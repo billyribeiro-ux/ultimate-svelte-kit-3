@@ -35,14 +35,15 @@ export function touch(tripId: string, who: Omit<Presence, 'at'>): void {
 	room.set(who.userId, { ...who, at: Date.now() });
 
 	// A heartbeat that changes nothing visible should not wake every watcher.
-	if (!before || before.stopId !== who.stopId || before.name !== who.name) publish(tripId);
+	if (!before || before.stopId !== who.stopId || before.name !== who.name)
+		publish(tripId, 'presence');
 }
 
 export function leave(tripId: string, userId: string): void {
 	const room = rooms.get(tripId);
 	if (!room?.delete(userId)) return;
 	if (room.size === 0) rooms.delete(tripId);
-	publish(tripId);
+	publish(tripId, 'presence');
 }
 
 /** Everybody still within the time-to-live, oldest arrival first. */

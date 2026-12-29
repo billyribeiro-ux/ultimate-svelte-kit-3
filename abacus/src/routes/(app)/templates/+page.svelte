@@ -18,20 +18,24 @@
 			{#each Object.values(TEMPLATES) as template (template.slug)}
 				<li class="card stack">
 					<h3>
-						<a href={resolve('/(app)/templates/[slug]', { slug: template.slug })}
-							>{template.title}</a
-						>
+						<a href={resolve('/(app)/templates/[slug]', { slug: template.slug })}>
+							{template.title}
+						</a>
 					</h3>
 					<p class="hint">{template.summary}</p>
 					<div class="cluster">
 						<a
 							class="btn btn--sm btn--primary"
-							href={resolve(`/(app)/sheet/local?template=${template.slug}`)}>Open a copy</a
+							href={resolve(`/(app)/sheet/local?template=${template.slug}`)}
 						>
+							Open a copy
+						</a>
 						<a
 							class="btn btn--sm"
-							href={resolve('/(app)/templates/[slug]', { slug: template.slug })}>Preview</a
+							href={resolve('/(app)/templates/[slug]', { slug: template.slug })}
 						>
+							Preview
+						</a>
 					</div>
 				</li>
 			{/each}

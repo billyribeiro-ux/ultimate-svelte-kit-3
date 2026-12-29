@@ -41,8 +41,10 @@
 		font-size="7"
 		font-family="ui-sans-serif, system-ui, sans-serif"
 		fill="currentColor"
-		fill-opacity="0.7">N</text
+		fill-opacity="0.7"
 	>
+		N
+	</text>
 	<g class="waypoint-compass__needle" style:transform="rotate({heading}deg)">
 		<path d="M24 12 L28 24 L24 22 L20 24 Z" fill="currentColor" />
 		<path d="M24 36 L28 24 L24 26 L20 24 Z" fill="currentColor" fill-opacity="0.3" />

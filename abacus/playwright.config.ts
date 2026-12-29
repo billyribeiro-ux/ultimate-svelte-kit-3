@@ -30,6 +30,7 @@ import { defineConfig, devices } from '@playwright/test';
  * below run on Chromium, so sign-up and sign-in are exercised for real, with
  * real signatures, on a device that only exists for the length of the test.
  */
+const port = Number(process.env.TEST_PORT ?? 4173);
 export default defineConfig({
 	testDir: 'e2e',
 	testMatch: /.*\.e2e\.ts/,
@@ -48,7 +49,7 @@ export default defineConfig({
 	reporter: process.env.CI ? [['github'], ['list']] : [['list']],
 
 	use: {
-		baseURL: 'http://localhost:4173',
+		baseURL: `http://localhost:${port}`,
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure'
 	},
@@ -72,13 +73,13 @@ export default defineConfig({
 		 * against the request origin at run time. A mismatch is a 403 on every
 		 * form submission, and the passkey relying-party id comes from it too.
 		 */
-		command: 'node scripts/prepare-e2e-db.js && pnpm run build && node build/index.js',
-		port: 4173,
+		command: 'node scripts/prepare-e2e-db.ts && pnpm run build && node build/index.js',
+		port,
 		reuseExistingServer: !process.env.CI,
 		timeout: 240_000,
 		env: {
 			DATABASE_URL: 'file:e2e.db',
-			PUBLIC_ORIGIN: 'http://localhost:4173',
+			PUBLIC_ORIGIN: `http://localhost:${port}`,
 			SESSION_SECRET: 'e2e-only-secret-of-at-least-thirty-two-characters',
 			/*
 			 * The smallest limit `src/env.ts` accepts. A real deployment sets
@@ -88,7 +89,7 @@ export default defineConfig({
 			 * schedule, has under two hundred cells.
 			 */
 			CELL_LIMIT: '1000',
-			PORT: '4173'
+			PORT: String(port)
 		}
 	}
 });

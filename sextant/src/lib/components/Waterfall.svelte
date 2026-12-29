@@ -264,12 +264,12 @@
 		</p>
 
 		<div class="waterfall__actions">
-			<button type="button" class="btn btn--ghost btn--sm" onclick={collapseAll}
-				>Collapse all</button
-			>
-			<button type="button" class="btn btn--ghost btn--sm" onclick={() => collapsed.clear()}
-				>Expand all</button
-			>
+			<button type="button" class="btn btn--ghost btn--sm" onclick={collapseAll}>
+				Collapse all
+			</button>
+			<button type="button" class="btn btn--ghost btn--sm" onclick={() => collapsed.clear()}>
+				Expand all
+			</button>
 		</div>
 	</header>
 
@@ -348,9 +348,13 @@
 					{/if}
 
 					{#if node.service}
-						<span class="service" style:--hue={hueFor(node.service)} title="Service: {node.service}"
-							>{node.service}</span
+						<span
+							class="service"
+							style:--hue={hueFor(node.service)}
+							title="Service: {node.service}"
 						>
+							{node.service}
+						</span>
 					{/if}
 
 					<span class="name truncate" title={node.name}>{node.name}</span>

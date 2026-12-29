@@ -37,7 +37,7 @@
  *   export DATABASE_URL=file:e2e.db PUBLIC_ORIGIN=http://localhost:4173 \
  *     BETTER_AUTH_SECRET=e2e-only-secret-of-at-least-thirty-two-characters \
  *     STOP_LIMIT=200 PORT=4173
- *   node scripts/prepare-e2e-db.js && pnpm run build
+ *   node scripts/prepare-e2e-db.ts && pnpm run build
  *   node build/index.js &
  *   node scripts/screens.ts
  *

@@ -192,7 +192,11 @@ test.describe('version history', () => {
 		await expect(shape(page, 'After')).toBeVisible();
 
 		await page.getByRole('tab', { name: 'History' }).click();
-		await page.getByRole('button', { name: 'Restore this version' }).last().click();
+		await page
+			.getByRole('listitem')
+			.filter({ hasText: 'Just the one box' })
+			.getByRole('button', { name: 'Restore this version' })
+			.click();
 
 		/*
 		 * The restore is an ordinary batch of operations, so it arrives through the

@@ -104,8 +104,9 @@
 				<div class="member__body">
 					<strong class="member__name">
 						{member.name}
-						{#if member.userId === viewerId}<span class="member__you">({m.companions_you()})</span
-							>{/if}
+						{#if member.userId === viewerId}<span class="member__you">
+								({m.companions_you()})
+							</span>{/if}
 					</strong>
 					<p class="cluster">
 						<!-- A role is a fact, so a quiet chip: the sea is kept for "here now", which is live. -->

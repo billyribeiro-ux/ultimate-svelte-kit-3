@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a second server double the signup limit? — Building StrikeFlow with SvelteKit 3</title>
+<meta name="description" content="A bucket is a count and a time when counting starts over. Open src/lib/server/rate-limit.ts. Draw three columns on paper for time, visitor and decision. Predict the result of four requests at times 0, 1, 2 and 1000 with a two-request limit and a 1000 ms window. Check the exact comparison at the boundary.">
+<link rel="stylesheet" href="course.css">
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="topbar">
+	<a class="topbar__home" href="index.html">
+		<span class="topbar__mark" aria-hidden="true"></span>
+		<span>Building StrikeFlow</span>
+	</a>
+	<div class="topbar__progress" role="group" aria-label="Progress">
+		<span class="topbar__count">38 / 38</span>
+		<div class="topbar__bar"><div class="topbar__fill" style="width: 100%"></div></div>
+	</div>
+	<button class="topbar__menu" type="button" data-toggle-nav aria-expanded="false" aria-controls="chapter-nav">Chapters</button>
+</header>
+
+<div class="shell">
+	<nav class="sidebar" id="chapter-nav" aria-label="Chapters">
+		<p class="sidebar__title">Chapters</p>
+		<ol class="toc"><li><a href="what-a-website-is.html"><span class="toc__num">01</span><span>What a website actually is</span></a></li><li><a href="html-basics.html"><span class="toc__num">02</span><span>HTML: the skeleton</span></a></li><li><a href="css-basics.html"><span class="toc__num">03</span><span>CSS: the paint</span></a></li><li><a href="javascript-basics.html"><span class="toc__num">04</span><span>JavaScript: the behaviour</span></a></li><li><a href="terminal-node-packages.html"><span class="toc__num">05</span><span>The terminal, Node and packages</span></a></li><li><a href="vite-build-tools.html"><span class="toc__num">06</span><span>Vite: what a build tool is for</span></a></li><li><a href="what-were-building.html"><span class="toc__num">07</span><span>The project, and how to work through it</span></a></li><li><a href="scaffolding.html"><span class="toc__num">08</span><span>Scaffolding the project</span></a></li><li><a href="whats-new-in-sveltekit-3.html"><span class="toc__num">09</span><span>What's different in SvelteKit 3</span></a></li><li><a href="typescript-strictness.html"><span class="toc__num">10</span><span>TypeScript, tightened</span></a></li><li><a href="fonts.html"><span class="toc__num">11</span><span>Fonts, done properly</span></a></li><li><a href="design-tokens.html"><span class="toc__num">12</span><span>Design tokens</span></a></li><li><a href="reset-base-utilities.html"><span class="toc__num">13</span><span>Reset, base and utilities</span></a></li><li><a href="the-data-layer.html"><span class="toc__num">14</span><span>The data layer</span></a></li><li><a href="environment-variables.html"><span class="toc__num">15</span><span>Environment variables</span></a></li><li><a href="the-seo-component.html"><span class="toc__num">16</span><span>The SEO component</span></a></li><li><a href="structured-data.html"><span class="toc__num">17</span><span>Structured data that actually connects</span></a></li><li><a href="sitemap-robots-llms.html"><span class="toc__num">18</span><span>sitemap.xml, robots.txt and llms.txt</span></a></li><li><a href="ui-primitives.html"><span class="toc__num">19</span><span>UI primitives</span></a></li><li><a href="header-and-drawer.html"><span class="toc__num">20</span><span>The header and a mobile drawer that is not broken</span></a></li><li><a href="layout-and-shell.html"><span class="toc__num">21</span><span>The layout and the HTML shell</span></a></li><li><a href="the-chart.html"><span class="toc__num">22</span><span>A TradingView chart, wired up properly</span></a></li><li><a href="marketing-components.html"><span class="toc__num">23</span><span>Marketing components</span></a></li><li><a href="the-home-page.html"><span class="toc__num">24</span><span>The home page</span></a></li><li><a href="the-other-pages.html"><span class="toc__num">25</span><span>Features, pricing, about and contact</span></a></li><li><a href="lead-capture-server.html"><span class="toc__num">26</span><span>Lead capture: the server side</span></a></li><li><a href="the-remote-form.html"><span class="toc__num">27</span><span>The remote form</span></a></li><li><a href="the-capture-page.html"><span class="toc__num">28</span><span>The capture page</span></a></li><li><a href="gated-download.html"><span class="toc__num">29</span><span>The gated download</span></a></li><li><a href="blog-and-legal.html"><span class="toc__num">30</span><span>The blog and the legal pages</span></a></li><li><a href="motion-principles.html"><span class="toc__num">31</span><span>What makes motion look expensive</span></a></li><li><a href="motion-without-breaking-the-page.html"><span class="toc__num">32</span><span>Animating without breaking the page</span></a></li><li><a href="the-hero-sequence.html"><span class="toc__num">33</span><span>The hero sequence</span></a></li><li><a href="micro-interactions.html"><span class="toc__num">34</span><span>Micro-interactions and page transitions</span></a></li><li><a href="unit-tests.html"><span class="toc__num">35</span><span>Unit tests with Vitest</span></a></li><li><a href="e2e-tests.html"><span class="toc__num">36</span><span>End-to-end tests, and the two bugs they found</span></a></li><li><a href="ship-it.html"><span class="toc__num">37</span><span>Ship it</span></a></li><li><a href="engineering-review.html" aria-current="page"><span class="toc__num">38</span><span>Can a second server double the signup limit?</span></a></li></ol>
+	</nav>
+
+	<main class="content" id="content">
+		<article>
+			<p class="eyebrow">Chapter 38</p>
+			<h1>Can a second server double the signup limit?</h1>
+			<p class="lede">A bucket is a count and a time when counting starts over. Open src/lib/server/rate-limit.ts. Draw three columns on paper for time, visitor and decision. Predict the result of four requests at times 0, 1, 2 and 1000 with a two-request limit and a 1000 ms window. Check the exact comparison at the boundary.</p>
+			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
+			<h3 id="brief">Reproduce the problem</h3>
+<p>A bucket is a count and a time when counting starts over. Open src/lib/server/rate-limit.ts. Draw three columns on paper for time, visitor and decision. Predict the result of four requests at times 0, 1, 2 and 1000 with a two-request limit and a 1000 ms window. Check the exact comparison at the boundary.</p>
+<h3 id="implementation">Build the change in TypeScript</h3>
+<p>Extract a counter factory with an injected clock returning a number. Name the return type as a union with an allowed branch and a refused branch carrying retry time. Narrow it before rendering the refusal in the signup flow. Keep the ordinary HTML form usable before hydration.</p>
+
+<figure class="code">
+	<figcaption>
+		<span class="code__file">src/lib/server/rate-limit.ts</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code class="lang-ts">export interface RateLimitResult {
+	readonly allowed: boolean;
+	/** Requests left in the current window. */
+	readonly remaining: number;
+	/** Seconds until the window resets — suitable for a Retry-After header. */
+	readonly retryAfterSeconds: number;
+}
+
+export interface RateLimitOptions {
+	/** Max requests per window. */
+	readonly limit?: number;
+	/** Window length in milliseconds. */
+	readonly windowMs?: number;
+}</code></pre>
+</figure>
+<p>An interface describes which fields an object must have. A question mark makes a field optional. The current result permits a contradictory combination of allowed and retry time. Replace the boolean with literal true and false branches. Try constructing an allowed result with a positive delay and check that the compiler rejects it.</p>
+<h3 id="proof">Try to disprove the design</h3>
+<p>Extend rate-limit.spec.ts with the four times, two different keys and two independent factories. Alternate requests between the factories and record how many get through. Run e2e/guide-signup.e2e.ts with its script-free path. Try a keyboard-only submission and find the error without using colour.</p>
+<p>Run these commands in the prepared project directory. Use the project README for the local database and browser setup.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm run check
+pnpm run lint
+pnpm run test:unit --run
+pnpm run test:e2e</code></pre>
+</figure>
+<h3 id="review">Prepare the review</h3>
+<p>Show the predicted and observed decisions side by side. Explain why a shared IP can reject an innocent visitor. Decide who owns enforcement when a second instance starts and how you would revert to one without losing submitted leads.</p>
+<p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>
+<h3 id="score">Score the submission out of ten</h3>
+<p>Award up to two points each for the reproduction, typed design, negative tests, measured evidence and rollback plan. Give one for an explained claim and two for an independently repeatable demonstration. Pass at eight with no zero. A breach of the stated data or access invariant blocks release at any score.</p>
+
+<aside class="callout callout--why">
+	<h4>Compare after submitting</h4>
+	<p>With a half-open window the decisions are allow, allow, refuse, allow. Two independent counters can admit four in the first window. A process restart erases both count and deadline. Sharing a writable store requires an atomic increment and expiry policy. A timer in the component cannot enforce that rule.</p>
+</aside>
+
+<aside class="callout callout--check">
+	<h4>Checkpoint</h4>
+	<p>Can another engineer reproduce the failure, verify the change and safely back it out using only your handoff?</p>
+</aside>
+		</article>
+
+		<nav class="pager" aria-label="Chapter navigation">
+			<a class="pager__link pager__link--prev" href="ship-it.html">
+				<span class="pager__dir">← Previous</span>
+				<span class="pager__title">Ship it</span>
+			</a>
+			<span class="pager__link pager__link--disabled pager__link--next"><span class="pager__dir">Next →</span><span class="pager__title">You've finished 🎉</span></span>
+		</nav>
+	</main>
+</div>
+
+<script>
+	// Copy buttons. Progressive enhancement — the code is selectable without them.
+	document.addEventListener('click', async (event) => {
+		const button = event.target.closest('[data-copy]');
+		if (!button) return;
+		const code = button.closest('figure').querySelector('code');
+		try {
+			await navigator.clipboard.writeText(code.innerText);
+			button.textContent = 'Copied';
+			setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+		} catch {
+			button.textContent = 'Press Ctrl+C';
+		}
+	});
+
+	// Mobile chapter drawer.
+	const toggle = document.querySelector('[data-toggle-nav]');
+	const sidebar = document.getElementById('chapter-nav');
+	toggle?.addEventListener('click', () => {
+		const open = sidebar.classList.toggle('is-open');
+		toggle.setAttribute('aria-expanded', String(open));
+	});
+
+	// Left/right arrow keys move between chapters, unless you're typing.
+	document.addEventListener('keydown', (event) => {
+		if (event.metaKey || event.ctrlKey || event.altKey) return;
+		if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
+		if (event.key === 'ArrowLeft') document.querySelector('.pager__link--prev[href]')?.click();
+		if (event.key === 'ArrowRight') document.querySelector('.pager__link--next[href]')?.click();
+	});
+</script>
+</body>
+</html>

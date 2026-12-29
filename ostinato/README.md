@@ -55,10 +55,7 @@ undeclared one cannot be imported and a malformed one fails at boot.
 
 ## Toolchain
 
-Node 24.22.0 (`.nvmrc`, the current LTS) and pnpm 12.14.0 (`packageManager`, so
-Corepack picks it). SvelteKit 3.1.0 on Svelte 5.57, Vite 8.3 and
-vite-plugin-svelte 7.3; Vitest 5 with `@vitest/browser-playwright`; Playwright
-1.64; TypeScript 6.0 — the latest of each as of October 2026, with one
-deliberate exception: TypeScript 7 exists, and SvelteKit, svelte-check and
-typescript-eslint do not support it yet. `pnpm run verify` is the gate, and
-`pnpm run check` type-checks the app and the service worker as two projects.
+Node 26.15.1, pnpm 12.31.0, SvelteKit 3.7.0, Svelte 5.63.0, Vite 8.4.6,
+Vitest 5.1.2 and Playwright 1.66.1. The app and worker use TypeScript 7.1.2.
+Only tools/lint uses TypeScript 6.0.3. The experimental custom renderer is
+isolated in `src/lib/lab`. The studio uses the browser DOM.

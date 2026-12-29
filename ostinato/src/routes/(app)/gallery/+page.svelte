@@ -185,7 +185,7 @@
 							here: the row is keyed by `mine.id`, so its id never changes, and
 							`remove.for(id)` hands back the same form instance every time.
 						-->
-						{const del = remove.for(mine.id)}
+						{const del = $derived(remove.for(mine.id))}
 						<li>
 							<PatternCard published={mine} counts={await getCounts(mine.id)}>
 								{#snippet actions()}

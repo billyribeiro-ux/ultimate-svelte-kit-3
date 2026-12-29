@@ -77,9 +77,9 @@
 					<div class="guide-hero__author">
 						<span class="guide-hero__avatar" aria-hidden="true">{author.initials}</span>
 						<p>
-							<strong
-								>{author.name}{#if author.credentials}, {author.credentials}{/if}</strong
-							><br />
+							<strong>
+								{author.name}{#if author.credentials}, {author.credentials}{/if}
+							</strong><br />
 							{author.role} — {author.bio}
 						</p>
 					</div>

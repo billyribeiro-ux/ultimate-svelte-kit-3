@@ -29,7 +29,9 @@ import * as v from 'valibot';
 import { command, getRequestEvent, query } from '$app/server';
 import { IdSchema, PresenceSchema, SlugSchema } from '#lib/domain/schemas.ts';
 import { readableTrip, requireMember } from '#lib/server/access.ts';
-import { Mailbox, subscribe } from '#lib/server/live.ts';
+import { trace, SpanStatusCode } from '@opentelemetry/api';
+import { LIVE_REUSE } from '$app/env/private';
+import { Mailbox, subscribe, needsRead, type Change } from '#lib/server/live.ts';
 import * as presence from '#lib/server/presence.ts';
 import * as trips from '#lib/server/trips.ts';
 import type { TripDocument } from '#lib/server/trips.ts';
@@ -40,43 +42,50 @@ export interface LiveTrip {
 }
 
 export const watchTrip = query.live(SlugSchema, async function* (slug) {
-	const viewer = await readableTrip(slug);
+	let viewer = await readableTrip(slug);
 	const tripId = viewer.trip.id;
 
 	const mailbox = new Mailbox();
-	const unsubscribe = subscribe(tripId, () => mailbox.put());
+	const unsubscribe = subscribe(tripId, (change) => mailbox.put(change));
 
 	const { signal } = getRequestEvent().request;
-	signal.addEventListener('abort', () => mailbox.close(), { once: true });
+	const close = () => mailbox.close();
+	signal.addEventListener('abort', close, { once: true });
 
+	let document: TripDocument | null = null;
+	let change: Change | null = 'document';
 	try {
-		while (true) {
-			const document = await trips.loadDocument(tripId);
-			// Deleted between the check and the read: send the fact and stop.
+		while (change && !signal.aborted) {
+			// Recheck membership and link visibility before every subsequent yield,
+			// even when we only intend to reuse this subscription's previous snapshot.
+			const span = trace.getTracer('meridian').startSpan('trip.snapshot');
+			try {
+				if (document) viewer = await readableTrip(slug);
+				if (viewer.trip.id !== tripId) break;
+				const read = needsRead(
+					change,
+					document?.trip.version,
+					viewer.trip.version,
+					LIVE_REUSE === 'on'
+				);
+				span.setAttributes({ change, read });
+				if (read) document = await trips.loadDocument(tripId);
+			} catch (error) {
+				span.setStatus({ code: SpanStatusCode.ERROR });
+				throw error;
+			} finally {
+				span.end();
+			}
 			if (!document) {
 				yield null;
 				break;
 			}
 			const snapshot: LiveTrip = { document, presence: presence.list(tripId) };
 			yield snapshot;
-
-			if (!(await mailbox.next())) break;
-
-			/*
-			 * Woken: may this person still read it? The same question, asked
-			 * the same way, as when the stream opened. A refusal is thrown out
-			 * of the generator, SvelteKit sends it down the stream as an error
-			 * and closes it, and the browser marks the live query failed
-			 * instead of reconnecting — so nothing written after it is read.
-			 *
-			 * This works after a `yield` because SvelteKit runs every step of
-			 * the generator — each call to `next()` — inside the request's
-			 * context, so `getRequestEvent()`, and with it the signed-in person
-			 * on `locals`, still answers. A deleted trip ends the same way.
-			 */
-			await readableTrip(slug);
+			change = await mailbox.next();
 		}
 	} finally {
+		signal.removeEventListener('abort', close);
 		unsubscribe();
 	}
 });

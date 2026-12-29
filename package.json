@@ -1,0 +1,21 @@
+{
+	"name": "ultimate-sveltekit-course",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"packageManager": "pnpm@12.31.0",
+	"scripts": {
+		"check": "tsc --noEmit && node tools/dependencies.ts",
+		"audit:registry": "node tools/dependencies.ts --registry",
+		"courses": "node tools/courses.ts",
+		"verify": "pnpm run check && pnpm run courses && pnpm exec playwright test",
+		"capstone": "node tools/incident.ts"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.66.1",
+		"@types/node": "26.6.12",
+		"typescript": "7.1.2"
+	}
+}

@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 import { playwright } from '@vitest/browser-playwright';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { sveltePhosphorOptimize } from 'phosphor-svelte/vite';
-import ostinato from './adapters/ostinato/index.js';
+import ostinato from './adapters/ostinato/index.ts';
 import { FILE_HEADERS } from './src/lib/security.ts';
 /*
  * A default import rather than `{ version }`: a JSON module has only a default
@@ -64,7 +64,7 @@ export default defineConfig(({ mode }) => {
 					 * boundary rather than a `loading` boolean threaded through four
 					 * components.
 					 */
-					experimental: { async: true }
+					experimental: { async: true, customRenderer: true }
 				},
 
 				/**
@@ -319,7 +319,7 @@ export default defineConfig(({ mode }) => {
 					test: {
 						name: 'server',
 						environment: 'node',
-						include: ['src/**/*.{test,spec}.{js,ts}', 'adapters/**/*.{test,spec}.js'],
+						include: ['src/**/*.{test,spec}.{js,ts}', 'adapters/**/*.{test,spec}.ts'],
 						exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
 
 						/*

@@ -17,17 +17,18 @@
 #   docker run -e BETTER_AUTH_SECRET=… -e DATABASE_URL=file:/data/meridian.db \
 #              -v meridian-data:/data -p 3000:3000 meridian
 
-ARG NODE_VERSION=24.22.0
+ARG NODE_VERSION=26.15.1
 
 # ---------------------------------------------------------------------------
 FROM node:${NODE_VERSION}-slim AS deps
 WORKDIR /app
 
-# pnpm through corepack, pinned by `packageManager` in package.json.
-RUN corepack enable
+# pnpm from npm, pinned by `packageManager` in package.json.
+RUN npm install --global pnpm@12.31.0
 
 # A workspace install needs every package.json the lockfile mentions, so the
 # library's manifest is copied beside the root's before `pnpm install`.
+COPY tools/lint/package.json tools/lint/
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/waypoint/package.json packages/waypoint/
 # The lockfile is the contract: `--frozen-lockfile` fails the build if it

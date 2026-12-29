@@ -99,7 +99,7 @@ export default defineConfig({
 		 * against the request origin at run time. A mismatch is a 403 on every
 		 * form submission, and Better Auth's cookies are scoped to it too.
 		 */
-		command: 'node scripts/prepare-e2e-db.js && pnpm run build && node build/index.js',
+		command: 'node scripts/prepare-e2e-db.ts && pnpm run build && node build/index.js',
 		port: 4173,
 		reuseExistingServer: !process.env.CI,
 		timeout: 300_000,

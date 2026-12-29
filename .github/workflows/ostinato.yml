@@ -6,8 +6,8 @@
 # on a desktop and a phone profile against `node build/index.js`.
 #
 # A second job proves the course: every quoted range is a whole thing in a real
-# file (`verify.js`), the pages build, and the built pages pass the reader-side
-# checks in `tools/check-dist.js`.
+# file (`verify.ts`), the pages build, and the built pages pass the reader-side
+# checks in `tools/check-dist.ts`.
 #
 # Path filters keep this from running for the other five projects; they are
 # verified the same way from their own folders.
@@ -51,13 +51,13 @@ jobs:
       SESSION_SECRET: ci-only-secret-of-at-least-thirty-two-characters
       TRACE_BUFFER: '200'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: ostinato/package.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ostinato/.nvmrc
           cache: pnpm
@@ -71,11 +71,11 @@ jobs:
       # The landing page is prerendered from the database, so the build inside
       # `verify` needs one with the schema and the seed in it. The end-to-end
       # suite runs this again for itself; it starts from nothing both times.
-      - run: node scripts/prepare-e2e-db.js
+      - run: node scripts/prepare-e2e-db.ts
 
       - run: pnpm run verify
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: playwright-traces
@@ -87,13 +87,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: ostinato/package.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ostinato/.nvmrc
           cache: pnpm
@@ -104,9 +104,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
 
-      - run: node ../ostinato-course/verify.js
-      - run: node ../ostinato-course/build.js
-      - run: node ../ostinato-course/tools/check-dist.js
+      - run: node ../ostinato-course/verify.ts
+      - run: node ../ostinato-course/build.ts
+      - run: node ../ostinato-course/tools/check-dist.ts
 
       # The committed `dist/` must be the one the build produces.
       - run: git -C .. diff --exit-code --stat -- ostinato-course/dist

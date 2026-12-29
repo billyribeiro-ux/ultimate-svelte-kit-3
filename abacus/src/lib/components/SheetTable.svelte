@@ -26,9 +26,9 @@
 				<tr>
 					<th scope="row">{r + 1}</th>
 					{#each row as cell, c (c)}
-						<td class={{ num: cell.numeric, error: cell.error }} title={cell.formula ?? undefined}
-							>{cell.text}</td
-						>
+						<td class={{ num: cell.numeric, error: cell.error }} title={cell.formula ?? undefined}>
+							{cell.text}
+						</td>
 					{/each}
 				</tr>
 			{/each}

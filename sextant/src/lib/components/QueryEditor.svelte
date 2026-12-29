@@ -323,9 +323,9 @@
 						aria-selected={index === active}
 					>
 						<button type="button" tabindex="-1" onclick={() => accept(item)}>
-							<span class="option__kind" data-kind={item.kind} aria-hidden="true"
-								>{item.kind[0]}</span
-							>
+							<span class="option__kind" data-kind={item.kind} aria-hidden="true">
+								{item.kind[0]}
+							</span>
 							<span class="option__label">{item.label}</span>
 							<span class="option__detail">{item.detail}</span>
 						</button>

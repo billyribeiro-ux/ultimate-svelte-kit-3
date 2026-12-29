@@ -69,6 +69,18 @@ export const variables = defineEnvVars({
 		schema: neededAtRuntime(v.pipe(required, v.minLength(32, 'Use at least 32 characters')))
 	},
 
+	LIVE_REUSE: {
+		description: 'Set to off to restore full reads on every live update.',
+		schema: v.optional(v.picklist(['on', 'off']), 'on')
+	},
+	SEXTANT_INGEST_URL: {
+		description: 'Optional private collector endpoint for the incident lab.',
+		schema: v.optional(v.pipe(v.string(), v.url()))
+	},
+	SEXTANT_INGEST_KEY: {
+		description: 'Private ingest-only credential, paired with SEXTANT_INGEST_URL.',
+		schema: v.optional(required)
+	},
 	STOP_LIMIT: {
 		description: 'The most stops one trip may hold.',
 		/*

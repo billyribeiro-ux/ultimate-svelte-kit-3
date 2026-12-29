@@ -38,15 +38,15 @@
 				params as a second argument, checked by name; and an API route is a
 				route like any other.
 			-->
-			<a class="btn btn--primary" href={resolve(`/(app)/sheet/local?from=${data.published.id}`)}
-				>Make a copy to edit</a
-			>
-			<a class="btn" href={resolve('/api/sheets/[id]/export.csv', { id: data.published.id })}
-				>Download CSV</a
-			>
-			<a class="btn btn--ghost" href={resolve('/(app)/embed/[id]', { id: data.published.id })}
-				>Embed</a
-			>
+			<a class="btn btn--primary" href={resolve(`/(app)/sheet/local?from=${data.published.id}`)}>
+				Make a copy to edit
+			</a>
+			<a class="btn" href={resolve('/api/sheets/[id]/export.csv', { id: data.published.id })}>
+				Download CSV
+			</a>
+			<a class="btn btn--ghost" href={resolve('/(app)/embed/[id]', { id: data.published.id })}>
+				Embed
+			</a>
 		</div>
 	</header>
 

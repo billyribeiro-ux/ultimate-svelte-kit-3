@@ -71,12 +71,12 @@
 				: `${index + 1} of ${matches.length} · ${toA1(matches[index]!)}`}
 		{/if}
 	</span>
-	<button type="button" class="btn btn--sm" onclick={() => go(1)} disabled={matches.length === 0}
-		>Next</button
-	>
-	<button type="button" class="btn btn--sm" onclick={replaceAll} disabled={matches.length === 0}
-		>Replace all</button
-	>
+	<button type="button" class="btn btn--sm" onclick={() => go(1)} disabled={matches.length === 0}>
+		Next
+	</button>
+	<button type="button" class="btn btn--sm" onclick={replaceAll} disabled={matches.length === 0}>
+		Replace all
+	</button>
 	<button
 		type="button"
 		class="btn btn--sm btn--icon btn--ghost"

@@ -221,7 +221,13 @@
 		if (waiting > 0) return;
 		handBack = true;
 		await ask(submitted.q, submitted.range);
-		if (handBack) focusable?.focus();
+		// A rejected query can briefly create both a success region and the
+		// fallback. Resolve the connected target after the boundary swaps them.
+		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+		if (handBack) {
+			const retryButton = document.querySelector<HTMLButtonElement>('.explore__retry');
+			(retryButton ?? focusable)?.focus();
+		}
 		handBack = false;
 	}
 
@@ -460,14 +466,18 @@
 					type="button"
 					class="btn btn--sm"
 					aria-pressed={workspace.view === 'table'}
-					onclick={() => (workspace.view = 'table')}>Table</button
+					onclick={() => (workspace.view = 'table')}
 				>
+					Table
+				</button>
 				<button
 					type="button"
 					class="btn btn--sm"
 					aria-pressed={workspace.view === 'chart'}
-					onclick={() => (workspace.view = 'chart')}>Chart</button
+					onclick={() => (workspace.view = 'chart')}
 				>
+					Chart
+				</button>
 			</div>
 
 			<button

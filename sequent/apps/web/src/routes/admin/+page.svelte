@@ -326,9 +326,9 @@
 				<ul role="list" class="invoices">
 					{#each billing.invoices as issued (issued.invoiceId)}
 						<li class="row">
-							<span class="mono small"
-								>{new Date(issued.periodStart).toISOString().slice(0, 7)}</span
-							>
+							<span class="mono small">
+								{new Date(issued.periodStart).toISOString().slice(0, 7)}
+							</span>
 							<span class="mono">{money(issued.total)}</span>
 						</li>
 					{/each}
@@ -424,8 +424,10 @@
 											class="link"
 											onclick={() =>
 												void run(async () => void (await revokeKey({ keyId: key.keyId })))}
-											aria-label="Revoke {key.label}">Revoke</button
+											aria-label="Revoke {key.label}"
 										>
+											Revoke
+										</button>
 									{/if}
 								</td>
 							</tr>
@@ -503,8 +505,10 @@
 										void run(
 											async () => void (await removeWebhook({ endpointId: endpoint.endpointId }))
 										)}
-									aria-label="Remove {endpoint.url}">Remove</button
+									aria-label="Remove {endpoint.url}"
 								>
+									Remove
+								</button>
 							</div>
 							<span class="small faint">{endpoint.events.join(' · ')}</span>
 							<span class="small faint">last success: {endpoint.lastSuccessLabel}</span>

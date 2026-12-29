@@ -149,9 +149,9 @@
 			{#if samples.names.has(track.id)}
 				<p class="cluster">
 					<span class="hint">{samples.names.get(track.id)}</span>
-					<button type="button" class="btn btn--sm btn--ghost btn--danger" onclick={clear}
-						>Remove</button
-					>
+					<button type="button" class="btn btn--sm btn--ghost btn--danger" onclick={clear}>
+						Remove
+					</button>
 				</p>
 			{:else}
 				<p class="hint">No file yet — this track is silent until one is loaded.</p>

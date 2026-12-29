@@ -181,8 +181,10 @@
 					<a
 						class="btn"
 						href={href('/(site)/(auth)/signin')}
-						aria-current={onSignIn ? 'page' : undefined}>{m.auth_sign_in()}</a
+						aria-current={onSignIn ? 'page' : undefined}
 					>
+						{m.auth_sign_in()}
+					</a>
 				{/if}
 			</div>
 		</nav>

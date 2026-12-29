@@ -70,12 +70,12 @@
 	</p>
 
 	<div class="hero__actions cluster" data-rise>
-		<a class="btn btn--primary btn--lg" href={resolve('/(app)/studio?preset=four-on-the-floor')}
-			>Open the studio</a
-		>
-		<a class="btn btn--lg" href={resolve('/(app)/jam/[room]', { room: 'lobby' })}
-			>Join the lobby jam</a
-		>
+		<a class="btn btn--primary btn--lg" href={resolve('/(app)/studio?preset=four-on-the-floor')}>
+			Open the studio
+		</a>
+		<a class="btn btn--lg" href={resolve('/(app)/jam/[room]', { room: 'lobby' })}>
+			Join the lobby jam
+		</a>
 	</div>
 
 	<div class="demo" aria-hidden="true">
@@ -116,9 +116,9 @@
 
 			{#snippet failed(error, reset)}
 				<p class="issue">
-					The featured list could not be loaded. <button class="btn btn--sm" onclick={reset}
-						>Try again</button
-					>
+					The featured list could not be loaded. <button class="btn btn--sm" onclick={reset}>
+						Try again
+					</button>
 				</p>
 				<p class="hint">{(error as App.Error).message}</p>
 			{/snippet}
@@ -144,9 +144,9 @@
 			<li>
 				<h3>Publish, remix, embed</h3>
 				<p>
-					A gallery with vanity addresses, a share card drawn on the server, and a <code
-						>&lt;ostinato-player&gt;</code
-					> element for any page.
+					A gallery with vanity addresses, a share card drawn on the server, and a <code>
+						&lt;ostinato-player&gt;
+					</code> element for any page.
 				</p>
 			</li>
 			<li>

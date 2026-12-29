@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separate a renderer from the clock — Building Ostinato</title>
+<meta name="description" content="A frame stalls while a sequencer is playing. Decide what should happen to the meter, the highlighted step and the scheduled events. Trace the animation callback in the studio and find the independent scheduling clock.">
+<link rel="stylesheet" href="course.css">
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="topbar">
+	<a class="topbar__home" href="index.html">
+		<span class="topbar__mark" aria-hidden="true"></span>
+		<span>Building Ostinato</span>
+	</a>
+	<div class="topbar__progress" role="group" aria-label="Progress">
+		<span class="topbar__count">40 / 40</span>
+		<div class="topbar__bar"><div class="topbar__fill" style="width: 100%"></div></div>
+	</div>
+	<button class="topbar__menu" type="button" data-toggle-nav aria-expanded="false" aria-controls="chapter-nav">Chapters</button>
+</header>
+
+<div class="shell">
+	<nav class="sidebar" id="chapter-nav" aria-label="Chapters">
+		<p class="sidebar__title">Chapters</p>
+		<ol class="toc"><li><a href="what-we-are-building.html"><span class="toc__num">01</span><span>What we are building</span></a></li><li><a href="the-config.html"><span class="toc__num">02</span><span>One file to configure everything</span></a></li><li><a href="the-map.html"><span class="toc__num">03</span><span>The map: everything the framework has to offer</span></a></li><li><a href="a-note-is-a-class.html"><span class="toc__num">04</span><span>A note is a class</span></a></li><li><a href="musical-time.html"><span class="toc__num">05</span><span>Musical time, in seconds</span></a></li><li><a href="the-pattern.html"><span class="toc__num">06</span><span>The pattern</span></a></li><li><a href="a-pattern-in-a-url.html"><span class="toc__num">07</span><span>A pattern in a URL</span></a></li><li><a href="stored-and-preset.html"><span class="toc__num">08</span><span>Stored patterns and presets</span></a></li><li><a href="the-instruments.html"><span class="toc__num">09</span><span>The instruments</span></a></li><li><a href="one-step-scheduled.html"><span class="toc__num">10</span><span>One step, scheduled</span></a></li><li><a href="the-engine.html"><span class="toc__num">11</span><span>The engine: where the audio graph meets reactivity</span></a></li><li><a href="two-clocks.html"><span class="toc__num">12</span><span>Two clocks: the scheduler</span></a></li><li><a href="render-to-a-file.html"><span class="toc__num">13</span><span>Render to a file, and load one</span></a></li><li><a href="the-session.html"><span class="toc__num">14</span><span>The session: a pattern and its history</span></a></li><li><a href="a-knob.html"><span class="toc__num">15</span><span>A knob</span></a></li><li><a href="pads-and-the-grid.html"><span class="toc__num">16</span><span>Pads and the grid</span></a></li><li><a href="transport-and-mixer.html"><span class="toc__num">17</span><span>The transport and the mixer</span></a></li><li><a href="panels-as-history.html"><span class="toc__num">18</span><span>Panels that are history entries</span></a></li><li><a href="the-studio-page.html"><span class="toc__num">19</span><span>The studio page</span></a></li><li><a href="sound-and-share.html"><span class="toc__num">20</span><span>Sound in, patterns out</span></a></li><li><a href="the-schema.html"><span class="toc__num">21</span><span>The schema, and the environment</span></a></li><li><a href="identity-without-passwords.html"><span class="toc__num">22</span><span>Identity without passwords</span></a></li><li><a href="reads.html"><span class="toc__num">23</span><span>Reads: query, batch and prerender</span></a></li><li><a href="writes.html"><span class="toc__num">24</span><span>Writes: command and form</span></a></li><li><a href="live-jam.html"><span class="toc__num">25</span><span>A live query: the jam room</span></a></li><li><a href="hooks.html"><span class="toc__num">26</span><span>Hooks: around every request</span></a></li><li><a href="layouts-and-groups.html"><span class="toc__num">27</span><span>Two layouts and a group</span></a></li><li><a href="the-landing-page.html"><span class="toc__num">28</span><span>The landing page is a file</span></a></li><li><a href="the-pattern-page.html"><span class="toc__num">29</span><span>The pattern page and its share card</span></a></li><li><a href="the-gallery.html"><span class="toc__num">30</span><span>The gallery</span></a></li><li><a href="the-jam-page.html"><span class="toc__num">31</span><span>The jam room</span></a></li><li><a href="diagnostics-and-the-api.html"><span class="toc__num">32</span><span>Diagnostics, tracing and the API</span></a></li><li><a href="a-custom-element-built-twice.html"><span class="toc__num">33</span><span>A custom element, built twice</span></a></li><li><a href="an-adapter-from-scratch.html"><span class="toc__num">34</span><span>An adapter, from scratch</span></a></li><li><a href="the-service-worker.html"><span class="toc__num">35</span><span>The service worker</span></a></li><li><a href="the-security-posture.html"><span class="toc__num">36</span><span>The security posture</span></a></li><li><a href="unit-and-browser-tests.html"><span class="toc__num">37</span><span>Unit tests, and tests in a real browser</span></a></li><li><a href="end-to-end-and-what-it-found.html"><span class="toc__num">38</span><span>End to end, and what it found</span></a></li><li><a href="where-next.html"><span class="toc__num">39</span><span>Where next, and the tools that helped</span></a></li><li><a href="engineering-review.html" aria-current="page"><span class="toc__num">40</span><span>Separate a renderer from the clock</span></a></li></ol>
+	</nav>
+
+	<main class="content" id="content">
+		<article>
+			<p class="eyebrow">Chapter 40</p>
+			<h1>Separate a renderer from the clock</h1>
+			<p class="lede">A frame stalls while a sequencer is playing. Decide what should happen to the meter, the highlighted step and the scheduled events. Trace the animation callback in the studio and find the independent scheduling clock.</p>
+			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
+			<h3 id="brief">Reproduce the problem</h3>
+<p>A frame stalls while a sequencer is playing. Decide what should happen to the meter, the highlighted step and the scheduled events. Trace the animation callback in the studio and find the independent scheduling clock.</p>
+<h3 id="implementation">Build the change in TypeScript</h3>
+<p>In src/lib/lab/renderer.ts inspect createRenderer and the mapping Record&lt;NodeType, StepNode&gt;. Extend the experimental in-memory host with a typed mutation log. Mount Step.svelte twice, update one velocity and unmount the other. Keep the ordinary DOM studio as the stable implementation.</p>
+
+<figure class="code">
+	<figcaption>
+		<span class="code__file">src/lib/lab/Step.svelte<span class="code__lines">:1-7</span></span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code class="lang-svelte">&lt;svelte:options customRenderer=&quot;./renderer.ts&quot; /&gt;
+
+&lt;script lang=&quot;ts&quot;&gt;
+	let { velocity }: { velocity: number } = $props();
+&lt;/script&gt;
+
+&lt;span data-velocity={velocity}&gt;{velocity &gt; 0 ? 'hit' : 'rest'}&lt;/span&gt;</code></pre>
+</figure>
+<p>The component describes the output shape. The host supplies insertion, removal, attributes and events. Record maps every supported node kind to a host representation. Remove the fragment branch in a scratch copy and inspect the changed tree.</p>
+
+<figure class="code">
+	<figcaption>
+		<span class="code__file">src/lib/lab/renderer.ts<span class="code__lines">:1-67</span></span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code class="lang-ts">import { createRenderer, type NodeType } from 'svelte/renderer';
+
+/** A host tree for inspecting a sequencer step without a DOM or an audio device. */
+export class StepNode extends EventTarget {
+	readonly kind: NodeType;
+	value: string;
+	parent: StepNode | null = null;
+	children: StepNode[] = [];
+	attributes = new Map&lt;string, string&gt;();
+	constructor(kind: NodeType, value = '') {
+		super();
+		this.kind = kind;
+		this.value = value;
+	}
+	detach() {
+		if (!this.parent) return;
+		const siblings = this.parent.children;
+		siblings.splice(siblings.indexOf(this), 1);
+		this.parent = null;
+	}
+}
+function insert(parent: StepNode, node: StepNode, anchor: StepNode | null) {
+	if (node.kind === 'fragment') {
+		for (const child of [...node.children]) insert(parent, child, anchor);
+		return;
+	}
+	if (anchor === node) return;
+	if (anchor &amp;&amp; anchor.parent !== parent) throw new Error('Anchor belongs to another track');
+	node.detach();
+	parent.children.splice(
+		anchor ? parent.children.indexOf(anchor) : parent.children.length,
+		0,
+		node
+	);
+	node.parent = parent;
+}
+export default createRenderer&lt;Record&lt;NodeType, StepNode&gt;&gt;({
+	createFragment: () =&gt; new StepNode('fragment'),
+	createElement: (name) =&gt; new StepNode('element', name),
+	createText: (value) =&gt; new StepNode('text', value),
+	createComment: (value) =&gt; new StepNode('comment', value),
+	getNodeType: (node) =&gt; node.kind,
+	getText: (node) =&gt; node.value,
+	getAttribute: (node, key) =&gt; node.attributes.get(key) ?? null,
+	setAttribute: (node, key, value) =&gt; {
+		node.attributes.set(key, String(value));
+	},
+	removeAttribute: (node, key) =&gt; {
+		node.attributes.delete(key);
+	},
+	hasAttribute: (node, key) =&gt; node.attributes.has(key),
+	setText: (node, value) =&gt; {
+		node.value = value;
+	},
+	getFirstChild: (node) =&gt; node.children[0] ?? null,
+	getLastChild: (node) =&gt; node.children.at(-1) ?? null,
+	getNextSibling(node) {
+		const siblings = node.parent?.children;
+		return siblings?.[siblings.indexOf(node) + 1] ?? null;
+	},
+	insert,
+	remove: (node) =&gt; node.detach(),
+	getParent: (node) =&gt; node.parent,
+	addEventListener: (node, type, handler, options) =&gt; node.addEventListener(type, handler, options),
+	removeEventListener: (node, type, handler, options) =&gt;
+		node.removeEventListener(type, handler, options)
+});</code></pre>
+</figure>
+
+<figure class="code">
+	<figcaption>
+		<span class="code__file">src/lib/lab/renderer.svelte.test.ts<span class="code__lines">:1-19</span></span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code class="lang-ts">import { it, expect } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Step from './Step.svelte';
+import renderer from './renderer.ts';
+
+it('mounts a step outside the DOM and updates the same host node', async () =&gt; {
+	const target = renderer.createFragment();
+	const props = $state({ velocity: 0 });
+	const instance = mount(Step, { target, renderer, props });
+	flushSync();
+	const node = target.children.find((n) =&gt; n.value === 'span');
+	expect(node?.attributes.get('data-velocity')).toBe('0');
+	props.velocity = 96;
+	flushSync();
+	expect(node?.attributes.get('data-velocity')).toBe('96');
+	expect(node?.children.some((child) =&gt; child.value === 'hit')).toBe(true);
+	await unmount(instance);
+	expect(target.children.some((n) =&gt; n.kind === 'element')).toBe(false);
+});</code></pre>
+</figure>
+<h3 id="proof">Try to disprove the design</h3>
+<p>Extend renderer.svelte.test.ts. Assert node identity, text and attributes, sibling order after a move and removal of listeners after teardown. Simulate a paused display clock with a continuing scheduling clock. Count missed and duplicate events separately from dropped frames.</p>
+<p>Run these commands in the prepared project directory. Use the project README for the local database and browser setup.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm run check
+pnpm run lint
+pnpm run test:unit --run
+pnpm run test:e2e</code></pre>
+</figure>
+<h3 id="review">Prepare the review</h3>
+<p>Show one deterministic host trace and one studio browser trace. Explain why the host test cannot validate layout, accessibility or timing on a device. Give a release plan that leaves the experimental compiler option and lab component out of a stable-only build.</p>
+<p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>
+<h3 id="score">Score the submission out of ten</h3>
+<p>Award up to two points each for the reproduction, typed design, negative tests, measured evidence and rollback plan. Give one for an explained claim and two for an independently repeatable demonstration. Pass at eight with no zero. A breach of the stated data or access invariant blocks release at any score.</p>
+
+<aside class="callout callout--why">
+	<h4>Compare after submitting</h4>
+	<p>A frame callback observes playback. Driving scheduled work from it would inherit tab throttling. Reparenting must detach the original node before locating its new index. Moving a fragment must preserve child order. Test those rules before considering another host.</p>
+</aside>
+
+<aside class="callout callout--check">
+	<h4>Checkpoint</h4>
+	<p>Can another engineer reproduce the failure, verify the change and safely back it out using only your handoff?</p>
+</aside>
+		</article>
+
+		<nav class="pager" aria-label="Chapter navigation">
+			<a class="pager__link pager__link--prev" href="where-next.html">
+				<span class="pager__dir">← Previous</span>
+				<span class="pager__title">Where next, and the tools that helped</span>
+			</a>
+			<span class="pager__link pager__link--disabled pager__link--next"><span class="pager__dir">Next →</span><span class="pager__title">You've finished 🎉</span></span>
+		</nav>
+	</main>
+</div>
+
+<script>
+	// Copy buttons. Progressive enhancement — the code is selectable without them.
+	document.addEventListener('click', async (event) => {
+		const button = event.target.closest('[data-copy]');
+		if (!button) return;
+		const code = button.closest('figure').querySelector('code');
+		try {
+			await navigator.clipboard.writeText(code.innerText);
+			button.textContent = 'Copied';
+			setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+		} catch {
+			button.textContent = 'Press Ctrl+C';
+		}
+	});
+
+	// Mobile chapter drawer.
+	const toggle = document.querySelector('[data-toggle-nav]');
+	const sidebar = document.getElementById('chapter-nav');
+	toggle?.addEventListener('click', () => {
+		const open = sidebar.classList.toggle('is-open');
+		toggle.setAttribute('aria-expanded', String(open));
+	});
+
+	// Left/right arrow keys move between chapters, unless you're typing.
+	document.addEventListener('keydown', (event) => {
+		if (event.metaKey || event.ctrlKey || event.altKey) return;
+		if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
+		if (event.key === 'ArrowLeft') document.querySelector('.pager__link--prev[href]')?.click();
+		if (event.key === 'ArrowRight') document.querySelector('.pager__link--next[href]')?.click();
+	});
+</script>
+</body>
+</html>

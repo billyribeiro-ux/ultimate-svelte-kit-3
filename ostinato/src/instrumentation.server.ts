@@ -11,17 +11,19 @@
  *
  * What is registered is small. One tracer provider, one processor that hands
  * each finished span straight to the exporter, and the exporter in
- * `lib/server/tracing.ts` that keeps them in memory. `register()` also
+ * `lib/server/tracing.ts` that keeps them in memory. `The global setup also
  * installs the async-context manager, which is what lets `event.tracing.current`
  * find the right span from inside an `await`.
  */
 
-import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
-import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { context, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { TracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 import { RingExporter } from '#lib/server/tracing.ts';
 
-const provider = new NodeTracerProvider({
-	spanProcessors: [new SimpleSpanProcessor(new RingExporter())]
+const provider = new TracerProvider({
+	spanProcessors: [new SimpleSpanProcessor({ exporter: new RingExporter() })]
 });
 
-provider.register();
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
+trace.setGlobalTracerProvider(provider);

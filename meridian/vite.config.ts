@@ -25,11 +25,8 @@ import pkg from './package.json' with { type: 'json' };
  * more than for the seven before it, because three of the plugins below used
  * to be configured *through* `svelte.config.js` and now are not:
  *
- *   - mdsvex is a preprocessor, passed to `sveltekit()` as `preprocess`, with
- *     the extra `extensions` it handles;
- *   - `@sveltejs/package` (the library in `packages/waypoint`) reads its
- *     config back out of Vite's resolved config — see that folder's own
- *     `vite.config.ts`;
+ *   - mdsvex 1 is a Vite plugin and handles .svx before SvelteKit.
+ *   - Waypoint uses the standalone version 4 packaging pipeline.
  *   - Paraglide is a Vite plugin in its own right and never needed the file.
  *
  * The config is a *function* because it has to read the environment before the
@@ -40,6 +37,7 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [
+			mdsvex({ extensions: ['.svx'] }),
 			/*
 			 * MUST come BEFORE `sveltekit()`.
 			 *
@@ -72,22 +70,6 @@ export default defineConfig(({ mode }) => {
 				 * already produced, so now both halves write `/de/trips`.
 				 */
 				paths: { origin: env.PUBLIC_ORIGIN, relative: false },
-
-				/*
-				 * MARKDOWN COMPONENTS
-				 * ===================
-				 *
-				 * mdsvex turns a `.svx` file into a Svelte component: Markdown for
-				 * the prose, and any Svelte component in the middle of it. The travel
-				 * guides in `src/content/guides` are written that way, and rendered
-				 * by a prerendered route — so the Markdown is compiled once, at build
-				 * time, and never shipped as a parser.
-				 *
-				 * `extensions` tells SvelteKit that `.svx` is a component too, so
-				 * `import Guide from './lisbon.svx'` works like any other import.
-				 */
-				preprocess: [mdsvex({ extensions: ['.svx'] })],
-				extensions: ['.svelte', '.svx'],
 
 				/*
 				 * ONE FOLDER OF CUSTOM ELEMENTS

@@ -63,9 +63,9 @@
 	</p>
 
 	<div class="hero__actions cluster" data-rise>
-		<a class="btn btn--primary btn--lg" href={resolve('/(app)/sheet/local')}
-			>Open a sheet — no account</a
-		>
+		<a class="btn btn--primary btn--lg" href={resolve('/(app)/sheet/local')}>
+			Open a sheet — no account
+		</a>
 		<a class="btn btn--lg" href={resolve('/(app)/templates')}>Start from a template</a>
 	</div>
 
@@ -99,9 +99,9 @@
 			{#each Object.values(TEMPLATES) as template (template.slug)}
 				<li>
 					<h3>
-						<a href={resolve('/(app)/templates/[slug]', { slug: template.slug })}
-							>{template.title}</a
-						>
+						<a href={resolve('/(app)/templates/[slug]', { slug: template.slug })}>
+							{template.title}
+						</a>
 					</h3>
 					<p>{template.summary}</p>
 				</li>

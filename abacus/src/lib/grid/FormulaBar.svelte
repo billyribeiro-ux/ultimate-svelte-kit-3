@@ -206,8 +206,10 @@
 			{#each segments as segment, i (i)}
 				{#if segment.hue === null}{segment.text}{:else}<span
 						class="ref"
-						style:--hl="var(--ref-hue-{segment.hue})">{segment.text}</span
-					>{/if}
+						style:--hl="var(--ref-hue-{segment.hue})"
+					>
+						{segment.text}
+					</span>{/if}
 			{/each}
 		</div>
 		<input
