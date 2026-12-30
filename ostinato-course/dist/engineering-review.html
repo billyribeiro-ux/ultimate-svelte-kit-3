@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>A frame stalls while a sequencer is playing. Decide what should happen to the meter, the highlighted step and the scheduled events. Trace the animation callback in the studio and find the independent scheduling clock.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>Deliver absolute clock ticks 1, 4, 4, 2 and 5. Pause, then deliver 8. Explain which reads cause the effect to subscribe and which happen only in the callback. Extend the test with a resume and a second pause. Document the chosen catch-up policy.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/ostinato. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start ostinato
+pnpm run lab check ostinato</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>In src/lib/lab/renderer.ts inspect createRenderer and the mapping Record&lt;NodeType, StepNode&gt;. Extend the experimental in-memory host with a typed mutation log. Mount Step.svelte twice, update one velocity and unmount the other. Keep the ordinary DOM studio as the stable implementation.</p>
 

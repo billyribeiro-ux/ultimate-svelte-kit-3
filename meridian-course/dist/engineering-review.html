@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>A reader loses access while still connected. Another reader moves a pointer during a save. List the independent facts required for every yield of watchTrip in src/lib/remote/live.remote.ts. Distinguish identity, current permission, document version and transient presence.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>Run the synthetic stream twice with reuse on and off. A viewer loses access, then becomes eligible later. Decide whether the original subscription can ever resume. Add an initial refusal and a new subscription after a legitimate rejoin. Check the actual server permission boundary separately.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/meridian. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start meridian
+pnpm run lab check meridian</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Extend the typed change model in src/lib/server/live.ts with a design for permission invalidation. Demonstrate how to terminate a revoked subscription even when no pointer moves. Keep cache lifetime per subscription and make the abort path release its listener.</p>
 

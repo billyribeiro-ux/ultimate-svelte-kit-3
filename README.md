@@ -1,6 +1,8 @@
 # Ultimate SvelteKit 3
 
-Eight complete projects, each with its own build-along course.
+Ten projects and 356 offline chapters. Start with a first website, then
+design and defend systems that recover from stale data, worker failure
+and unsafe releases. [See the measured trials and their limits](audit/advanced.md).
 
 | Folder | What it is |
 | --- | --- |
@@ -20,33 +22,44 @@ Eight complete projects, each with its own build-along course.
 | [`abacus-course/`](./abacus-course) | Its 40-chapter course, for somebody who has finished project 6. Open `abacus-course/dist/index.html`. |
 | [`meridian/`](./meridian) | **Project 8** — Meridian, a collaborative trip planner. A pnpm workspace with a published geodesy library, an itinerary two people edit at once over a live query with presence, a map drawn from bundled world geodata with no tile server, a globe flyover in Threlte, fair expense splits in minor units, a Tiptap notes editor through an attachment, Markdown guides prerendered in three languages, an embeddable custom element, and a survey of the Svelte ecosystem as of December 2026. |
 | [`meridian-course/`](./meridian-course) | Its 53-chapter course, for somebody who has finished project 7, with an ecosystem part on choosing libraries. Open `meridian-course/dist/index.html`. |
+| [`advanced/relay/`](advanced/relay) | **Project 9** — a durable job queue with SQLite transactions, live SvelteKit invalidation, expiring leases and two-process contention tests. |
+| [Relay course](relay-course/dist/index.html) | Seven chapters. Reproduce a lost response, recover from a crash, then implement lease renewal and defend a migration. |
+| [`advanced/beacon/`](advanced/beacon) | **Project 10** — a release review console using Meridian and Sextant telemetry, paired trials and explicit stopping rules. |
+| [Beacon course](beacon-course/dist/index.html) | Seven chapters. Collect evidence, challenge the inference and transfer the release policy to Relay. |
 
 Requires **Node 26.15.1** (the current LTS line, "Lithium") and **pnpm 12.31.0**.
-All eight pin both in `.nvmrc`, `engines` and `packageManager`, and all eight
-run on SvelteKit 3.7.0 (December 2026), Svelte 5.63, Vite 8.4, Vitest 5 and
-TypeScript 7.1.2. Only the lint workspaces use TypeScript 6.0.3.
+All ten use SvelteKit 3.7.0, Svelte 5.63, Vite 8.4 and TypeScript 7.1.2.
+The original eight use Vitest 5. The advanced workspace uses the Node test
+runner and Playwright. Only the lint workspaces use TypeScript 6.0.3.
 See the [December 29 audit](audit/README.md) for registry evidence,
 compatibility decisions and verification results.
 
 ## Study and verify
 
-Begin with [StrikeFlow](strikeflow-course/dist/index.html). Each book ends
-with an engineering review scored out of ten. Collect the failing test,
-implementation, measurement and rollback decision in a portfolio. The
-[final incident drill](meridian-course/dist/incident-drill.html) connects
-Meridian and Sextant and asks a second engineer to reproduce the recovery.
+Begin with [StrikeFlow](strikeflow-course/dist/index.html). Each of the first
+eight reviews includes a broken practice route, a repair and a new case chosen
+by the learner or reviewer. Keep the first failure, the implementation and the
+rollback evidence. The [incident drill](meridian-course/dist/incident-drill.html)
+connects Meridian and Sextant. Continue with [Relay](relay-course/dist/index.html)
+and [Beacon](beacon-course/dist/index.html).
 
-The 342 chapters are readable offline. To rebuild all eight books, run
-these commands at the repository root. Each application still has its own
-frozen install and verification scripts.
+Run these commands from the Git root. The original apps retain their own
+frozen installs and verification scripts.
 
 ```bash
 npm install -g pnpm@12.31.0
 pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm run verify
+pnpm run verify:advanced
 pnpm run capstone
 ```
+
+For the first exercise run `pnpm run lab start strikeflow`, then
+`pnpm run lab check strikeflow`. The first check should fail. Repair the copy
+in `advanced/labs/src/routes/attempt/strikeflow` and repeat the check. See
+[the practice workflow](advanced/README.md) for other projects.
 
 The drill uses Git, POSIX ps, loopback ports 4281 and 4282, temporary
 databases and production builds. No hosted service or real account is needed.
@@ -92,6 +105,16 @@ cd meridian && pnpm install && cp .env.example .env
 pnpm run db:migrate && pnpm run db:seed && pnpm run dev
 ```
 
+Projects 9 and 10 share the advanced workspace. From the root, start each
+app in a separate terminal. Relay writes `advanced/relay/relay.db`. Both
+apps are local training tools. Keep them on loopback.
+
+```bash
+pnpm --dir advanced install --frozen-lockfile
+pnpm --dir advanced/relay run dev --port 5209 --strictPort
+pnpm --dir advanced/beacon run dev --port 5210 --strictPort
+```
+
 Each seed prints what you need to open the thing it built: Halfpast prints the
 demo studio's booking page, both sign-ins and a customer manage link; Tessera
 prints an owner, a viewer, and a board short link worth opening twice; Sextant
@@ -113,6 +136,8 @@ open sextant-course/dist/index.html
 open ostinato-course/dist/index.html
 open abacus-course/dist/index.html
 open meridian-course/dist/index.html
+open relay-course/dist/index.html
+open beacon-course/dist/index.html
 ```
 
 No build step, no server. Each chapter is a real page with prev/next links, so

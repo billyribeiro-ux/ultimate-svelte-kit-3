@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<p class="eyebrow">Advanced project 09 · SvelteKit 3 / TypeScript</p>
+<h1>Building Relay</h1><p class="home__lede">Build a durable queue with SvelteKit server actions, SQLite transactions and a live operations console. Prove what happens after a worker loses authority.</p>
+<p>Start in the repository root. Make a prediction and implement each change in a practice branch before opening the reference. Keep both the failed and passing results.</p>
+<a class="home__start" href="lost-reply.html">Start chapter 01 →</a>
+<ol class="cards"><li><a class="card" href="lost-reply.html"><span class="card__num">01</span><span class="card__body"><span class="card__title">A worker comes back from the dead</span><span class="card__summary">A customer sees one export. North and South both claim to have finished it. Which fact in the database could settle the dispute?</span></span></a></li>
+<li><a class="card" href="storage.html"><span class="card__num">02</span><span class="card__body"><span class="card__title">Choose the commit boundary</span><span class="card__summary">Design the schema before reading any SQL. Mark the transitions that must survive process loss together.</span></span></a></li>
+<li><a class="card" href="identity.html"><span class="card__num">03</span><span class="card__body"><span class="card__title">Keep a retry distinct from a new request</span><span class="card__summary">A response is lost after commit. The browser sends another POST. Which layer decides whether it repeats a job?</span></span></a></li>
+<li><a class="card" href="fencing.html"><span class="card__num">04</span><span class="card__body"><span class="card__title">Fence an expired worker</span><span class="card__summary">At exactly t = 10 a second worker starts. Which attempt may write?</span></span></a></li>
+<li><a class="card" href="recovery.html"><span class="card__num">05</span><span class="card__body"><span class="card__title">Crash between the effect and the journal</span><span class="card__summary">An acknowledgement succeeds, then writing its audit entry fails. Can the next worker safely retry?</span></span></a></li>
+<li><a class="card" href="live.html"><span class="card__num">06</span><span class="card__body"><span class="card__title">Recover a dashboard after disconnection</span><span class="card__summary">A browser sleeps through eight events. Design the smallest message that lets it recover correctly.</span></span></a></li>
+<li><a class="card" href="release.html"><span class="card__num">07</span><span class="card__body"><span class="card__title">Defend the migration to two dispatchers</span><span class="card__summary">A second team needs higher throughput. Decide what to ship, what to measure and when to stop.</span></span></a></li></ol></main></body></html>

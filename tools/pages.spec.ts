@@ -99,6 +99,8 @@ for (const dir of readdirSync('.').filter((d) => d.endsWith('-course'))) {
 			await page.goto(pathToFileURL(join(dist, file)).href, { waitUntil: 'load' });
 
 			const report = await page.evaluate(() => {
+				// Include the optional worked solutions in the width and clipping checks.
+				for (const details of document.querySelectorAll('details')) details.open = true;
 				const doc = document.documentElement;
 				const overflow = doc.scrollWidth > doc.clientWidth ? doc.scrollWidth - doc.clientWidth : 0;
 

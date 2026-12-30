@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>Open /lesson and src/lib/lesson/draft.svelte.ts. Compare a saved value, an editable draft and a committed edit. Predict whether changing a reference captured before Reset can still change what the user sees.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>A peer commits the same value while the local user has a dirty draft. Trace revision, draft and source separately through save and reload. Write a second case with two independent editors. Show that one editor cannot clear the conflict of the other.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/abacus. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start abacus
+pnpm run lab check abacus</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Use $state.deep for the saved record and $derived.deep for a mutable projection of its input and revision. A revision lets Reset replace a draft even if the saved text is unchanged. Add a typed conflict branch for a remote edit arriving while dirty. Present both choices without mutating the saved record during render.</p>
 

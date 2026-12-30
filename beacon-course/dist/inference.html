@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Derive the test before using it · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 05 of 7</p>
+<h1>Derive the test before using it</h1><p class="lede">How much evidence is there that a typical paired window stays within the additional 50 ms?</p>
+<p>Sort each arm numerically and take observation ceil(0.95 × n), counting from one. With twelve samples this is the maximum. With twenty it is the nineteenth. Subtract the control p95 from the candidate p95 within each block. A win requires a difference strictly below the margin. Count a tie as a loss.</p>
+<p>Suppose independent blocks each have at most an even chance of winning. At the boundary there are 2ⁿ equally likely sign sequences. Exactly k wins can occur in C(n,k) ways. Begin with one way to get zero wins, multiply by n − k and divide by k + 1 for the next coefficient. Sum from the observed wins upward. BigInt keeps the coefficients integral.</p>
+<p>For twenty blocks, fifteen wins give 21,700 / 1,048,576, about 0.0207. Fourteen give about 0.0577. The stated 0.05 cutoff separates these examples. The tail probability concerns a win count under the null model. It says nothing about the probability of a safe release. Dependence between blocks can invalidate the calculation.</p>
+<h2>Build and challenge it</h2><p>Enumerate all eight sequences for three blocks. Implement an independent check by enumeration for n up to twelve. Compare it against every possible threshold. Construct a dataset where most blocks win but one candidate still exceeds the absolute budget.</p>
+<figure class="code"><pre><code>node --test --test-name-pattern=&quot;sign test&quot; tools/advanced/core.test.ts</code></pre></figure>
+<details><summary>Compare with advanced/beacon/src/lib/policy.ts · lines 73–100</summary><figure class="code"><pre><code>function p95(values: unknown) {
+	requireValue(
+		Array.isArray(values) &amp;&amp; values.length &gt;= policy.minimumSamples,
+		'Each arm needs at least 20 observations.'
+	);
+	const sorted = values.map(duration).sort((a, b) =&gt; a - b);
+	return sorted[Math.ceil(sorted.length * 0.95) - 1]!;
+}
+
+/** One independent block contributes one vote, regardless of its request count. */
+export function signTail(total: number, wins: number) {
+	requireValue(
+		Number.isInteger(total) &amp;&amp;
+			total &gt;= 0 &amp;&amp;
+			total &lt;= 64 &amp;&amp;
+			Number.isInteger(wins) &amp;&amp;
+			wins &gt;= 0 &amp;&amp;
+			wins &lt;= total,
+		'Invalid sign counts.'
+	);
+	let mass = 1n;
+	let tail = 0n;
+	for (let i = 0; i &lt;= total; i++) {
+		if (i &gt;= wins) tail += mass;
+		mass = (mass * BigInt(total - i)) / BigInt(i + 1);
+	}
+	return Number(tail) / 2 ** total;
+}</code></pre></figure></details>
+<details><summary>Compare with tools/advanced/core.test.ts · lines 178–185</summary><figure class="code"><pre><code>test('predeclared sign test counts independent pairs and treats ties conservatively', () =&gt; {
+	assert.equal(signTail(3, 2), 0.5);
+	assert.equal(assess(healthy).verdict, 'Hold');
+	assert.equal(assess(healthy, trial(20, false)).verdict, 'Hold');
+	assert.equal(assess(healthy, trial(14)).verdict, 'Hold');
+	assert.equal(assess(healthy, trial(15)).verdict, 'Review');
+	assert.equal(assess(healthy, trial(15)).tail, 21700 / 1048576);
+});</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Demonstrate the 14 versus 15 boundary, a tie, a single unhealthy window and a repeated block ID. Explain why this rule addresses the probability of a window meeting its margin and cannot establish a global request p95.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="pairs.html"><span class="pager__dir">← Previous</span><span class="pager__title">Run a paired experiment</span></a><a class="pager__link pager__link--next" href="interface.html"><span class="pager__dir">Next →</span><span class="pager__title">Build a decision that survives hydration</span></a></nav></main></body></html>

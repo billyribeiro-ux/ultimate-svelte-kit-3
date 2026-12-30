@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>A bucket is a count and a time when counting starts over. Open src/lib/server/rate-limit.ts. Draw three columns on paper for time, visitor and decision. Predict the result of four requests at times 0, 1, 2 and 1000 with a two-request limit and a 1000 ms window. Check the exact comparison at the boundary.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>Submit the same field twice through a named page action. Then submit a single bad address and a valid one, both with scripting off and after hydration. Explain which checks survive a direct POST. Add a case for a file where a string is expected.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/strikeflow. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start strikeflow
+pnpm run lab check strikeflow</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Extract a counter factory with an injected clock returning a number. Name the return type as a union with an allowed branch and a refused branch carrying retry time. Narrow it before rendering the refusal in the signup flow. Keep the ordinary HTML form usable before hydration.</p>
 

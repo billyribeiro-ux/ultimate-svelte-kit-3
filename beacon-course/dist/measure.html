@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measure both sides of a live update · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 02 of 7</p>
+<h1>Measure both sides of a live update</h1><p class="lede">A fast span and a slow browser can both be correct. Locate the missing time.</p>
+<p>Draw a sequence from the click through the command, the room wakeup, the permission check, the database read, serialisation, transport, a Svelte update and the assertion. The server span covers a subset. The browser stopwatch also includes automation scheduling and the delay before Playwright observes text.</p>
+<p>Use a monotonic clock for elapsed time in one process. Avoid subtracting unrelated timestamps on two hosts. Correlate an opaque operation ID across the boundary. Keep names and locations out of tags. A high-water mark filters older spans in the local harness, but simultaneous unrelated traffic can still satisfy a count.</p>
+<p>The harness demands a positive number of observations and then checks a real edit outside the presence window. Otherwise a broken exporter could appear to report a perfect zero. Verify new document content independently of the read counter.</p>
+<h2>Build and challenge it</h2><p>On macOS or Linux leave ports 4281 and 4282 free. Run the four-phase rehearsal at the Git root. In a separate run disconnect the exporter after login. Give the missing-data state its own test. Replace assertion polling with a browser-side observer in an experimental branch and report how the measured interval changes.</p>
+<figure class="code"><pre><code>node tools/incident.ts &gt; rehearsal.ndjson</code></pre></figure>
+<details><summary>Compare with tools/incident.ts · lines 130–156</summary><figure class="code"><pre><code>	const mark = db.prepare('select coalesce(max(id),0) id from span').get()!.id;
+	const query = db.prepare(
+		&quot;select duration, status, attributes from span where id&gt;? and service='meridian' and name='trip.snapshot' and json_extract(attributes,'$.change')='presence'&quot;
+	);
+	for (let i = 0; i &lt; count; i++) {
+		const name = i % 2 ? 'Alfama' : 'Hotel Lisboa';
+		const t = performance.now();
+		await ben.getByRole('button', { name, exact: true }).click();
+		await expect(ana.locator('article.stop', { hasText: name })).toContainText('Ben');
+		latencies.push(performance.now() - t);
+	}
+	// A final positive observation proves the exporter actually delivered data.
+	await expect
+		.poll(() =&gt; query.all(mark).length, { timeout: 10000 })
+		.toBeGreaterThanOrEqual(count * 2);
+	const rows = query.all(mark);
+	const reads = rows.filter((r) =&gt; {
+		const attributes = JSON.parse(String(r.attributes)) as { read?: unknown };
+		assert.equal(
+			typeof attributes.read,
+			'boolean',
+			'Presence span must report whether it read the document'
+		);
+		return attributes.read === true;
+	}).length;
+	assert.equal(reads, enabled ? 0 : rows.length);
+	assert.equal(rows.filter((r) =&gt; r.status !== 'ok').length, 0);</code></pre></figure></details>
+<details><summary>Compare with tools/incident.ts · lines 159–177</summary><figure class="code"><pre><code>	const editMark = db.prepare('select max(id) id from span').get()!.id;
+	await ben.getByRole('button', { name: 'Add a stop' }).first().click();
+	const dialog = ben.getByRole('dialog');
+	await dialog.getByPlaceholder('Search a place').pressSequentially('Faro');
+	await ben.getByRole('option', { name: 'Faro' }).click();
+	await dialog.getByRole('button', { name: 'Save stop' }).click();
+	await expect(ben.getByText('Stop added')).toBeVisible();
+	await expect(ana.getByRole('button', { name: 'Faro', exact: true })).toBeVisible({
+		timeout: 15000
+	});
+	const edits = db.prepare(
+		&quot;select count(*) n from span where id&gt;? and service='meridian' and name='trip.snapshot' and status='ok' and json_extract(attributes,'$.change')='document' and json_extract(attributes,'$.read')=1&quot;
+	);
+	await expect
+		.poll(() =&gt; Number(edits.get(editMark)!.n), { timeout: 10000 })
+		.toBeGreaterThanOrEqual(2);
+	assert.deepEqual(errors, []);
+	const p95 = (xs: number[]) =&gt;
+		Number(xs.toSorted((a, b) =&gt; a - b)[Math.ceil(xs.length * 0.95) - 1].toFixed(2));</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Submit the UTC timeline and two distributions with explicit start and end events. Explain why a detector that stopped reporting is different from a healthy detector reporting zero.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="decision.html"><span class="pager__dir">← Previous</span><span class="pager__title">Should this release stop?</span></a><a class="pager__link pager__link--next" href="schema.html"><span class="pager__dir">Next →</span><span class="pager__title">Make telemetry a typed boundary</span></a></nav></main></body></html>

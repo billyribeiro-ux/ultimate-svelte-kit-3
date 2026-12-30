@@ -4,6 +4,7 @@
  */
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
+import { randomInt } from 'node:crypto';
 import { mkdtempSync, mkdirSync, existsSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -93,7 +94,8 @@ async function phase(
 	db: DatabaseSync,
 	key: string,
 	label: string,
-	enabled: boolean
+	enabled: boolean,
+	count = 12
 ) {
 	// Begin every phase on the identical seed, including the same number of stops.
 	const database = join(scratch, 'meridian', label + '.db');
@@ -129,7 +131,6 @@ async function phase(
 	const query = db.prepare(
 		"select duration, status, attributes from span where id>? and service='meridian' and name='trip.snapshot' and json_extract(attributes,'$.change')='presence'"
 	);
-	const count = 12;
 	for (let i = 0; i < count; i++) {
 		const name = i % 2 ? 'Alfama' : 'Hotel Lisboa';
 		const t = performance.now();
@@ -173,7 +174,7 @@ async function phase(
 		.toBeGreaterThanOrEqual(2);
 	assert.deepEqual(errors, []);
 	const p95 = (xs: number[]) =>
-		Number(xs.sort((a, b) => a - b)[Math.ceil(xs.length * 0.95) - 1].toFixed(2));
+		Number(xs.toSorted((a, b) => a - b)[Math.ceil(xs.length * 0.95) - 1].toFixed(2));
 	const rss = Number(
 		execFileSync('ps', ['-o', 'rss=', '-p', String(server.pid)], { encoding: 'utf8' }).trim()
 	);
@@ -189,15 +190,18 @@ async function phase(
 		rssKiB: rss,
 		errors: errors.length
 	};
-	console.log(JSON.stringify(report));
+
 	await Promise.all([ana.close(), ben.close()]);
 	await stop(server);
+	return { report, samples: latencies.map((value) => Number(value.toFixed(2))) };
 }
 
 let browser: Browser | undefined;
 let db: DatabaseSync | undefined;
 try {
-	console.log('Building isolated copies of Sextant and Meridian');
+	const paired = process.argv.includes('--paired');
+	const size = process.argv.includes('--pilot') ? 2 : 20;
+	console.error('Building isolated copies of Sextant and Meridian');
 	const seed = prepare('sextant');
 	const key = /api key\s+(\S+)/.exec(seed)?.[1];
 	assert(key, 'Expected a seed ingest key');
@@ -205,14 +209,40 @@ try {
 	await start('sextant');
 	db = new DatabaseSync(join(scratch, 'sextant/lab.db'), { readOnly: true });
 	browser = await chromium.launch();
-	for (const [label, enabled] of [
-		['baseline', false],
-		['canary', true],
-		['rollback', false],
-		['rollout', true]
-	] as const) {
-		await phase(browser, db, key, label, enabled);
-	}
+	if (paired) {
+		// Shuffle an exactly balanced order before the trial. Never stop early on a good p-value.
+		const order = Array.from({ length: size }, (_, i) => i < size / 2);
+		for (let i = order.length - 1; i > 0; i--) {
+			const j = randomInt(i + 1);
+			[order[i], order[j]] = [order[j]!, order[i]!];
+		}
+		for (const [i, candidateFirst] of order.entries()) {
+			const id = 'block-' + (i + 1);
+			const first = await phase(browser, db, key, id + '-first', candidateFirst, 20);
+			const second = await phase(browser, db, key, id + '-second', !candidateFirst, 20);
+			// A failed read, edit, delivery or browser assertion aborts the run before emission.
+			const [control, candidate] = candidateFirst ? [second, first] : [first, second];
+			console.log(
+				JSON.stringify({
+					id,
+					first: candidateFirst ? 'candidate' : 'control',
+					control: control.samples,
+					candidate: candidate.samples,
+					errors: control.report.errors + candidate.report.errors,
+					consistent: true
+				})
+			);
+		}
+	} else
+		for (const [label, enabled] of [
+			['baseline', false],
+			['canary', true],
+			['rollback', false],
+			['rollout', true]
+		] as const) {
+			const { report } = await phase(browser, db, key, label, enabled);
+			console.log(JSON.stringify(report));
+		}
 } finally {
 	await browser?.close();
 	db?.close();

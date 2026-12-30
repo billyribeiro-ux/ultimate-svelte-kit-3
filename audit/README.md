@@ -2,14 +2,14 @@
 
 ## Scope and evidence
 
-The baseline is Git revision `8158b45`. Eight application lockfiles and the new
-course lockfile cover 24 package manifests, including the library, Sequent
-packages and eight lint workspaces. The comparison covers 327 direct external
+The baseline is Git revision `8158b45`. Eight application lockfiles, the advanced
+workspace and the course lockfile cover 27 package manifests, including the library, Sequent
+packages and eight lint workspaces. The comparison covers 354 direct external
 dependency declarations across 82 package names. Internal workspace links
 stay local.
 
 - [Registry snapshot](registry-2026-12-29.json) records the npm latest tag observed that day, publication time, immutable version URL, distribution integrity, relevant peer ranges, deprecations and selected versions by manifest. The 87 entries also include pnpm, two externally loaded Inlang plugins and two retired OpenTelemetry packages. An empty selection means the package is outside the direct dependency maps.
-- [Workspace audit](workspaces-2026-12-29.json) records the importer list and pnpm advisory counts for each lockfile. All nine returned zero known advisories and clean peer checks. These results are a dated observation. They do not establish that a package is safe.
+- [Workspace audit](workspaces-2026-12-29.json) records the importer list and pnpm advisory counts for each lockfile. All ten returned zero known advisories and clean peer checks. These results are a dated observation. They do not establish that a package is safe.
 - [Meridian coverage](coverage.md) preserves 561 decisions from the course inventory. The validator checks 366 taught entries, 11 declined, 176 deferred and 8 dropped. This inventory covers the original plan. The additional cross-project work is assessed in the final chapters.
 - [Incident records](incident.ndjson) capture one local four-phase run against two production builds. All credentials and databases for that run were temporary.
 
@@ -36,7 +36,7 @@ The two Inlang modules are pinned to exact versions in the project settings.
 
 ## Verification on this checkout
 
-Every application passed a frozen install, check, lint, production build and
+The original eight applications passed a frozen install, check, lint, production build and
 test runs. The browser counts are project and viewport executions. The 22
 skips are conditional on viewport or project. Halfpast's first run needed a
 retry. The complete repeat passed without retries.
@@ -55,9 +55,18 @@ Sequent and Sextant. The other counts are from the original December runs.
 | Abacus | 40 | 314 | 93 | 72 | 0 |
 | Meridian | 53 | 454 | 65 | 241 | 18 |
 | Waypoint | | | 32 | | |
-| Total | 342 | 2038 | 1245 | 787 | 22 |
+| Relay | 7 | 14 | | | |
+| Beacon | 7 | 14 | | | |
+| Advanced workspace including the eight repair labs | | | | 11 | 0 |
+| Total | 356 | 2066 | 1245 | 798 | 22 |
 
-The book suite opened all 350 HTML files at 390 px in Chromium. It checks
+The [advanced verification report](advanced.md) includes eight additional
+Node tests, the eight deliberately broken variants and a fresh 20-block
+trial. The 11 Playwright cases above include eight repair tests, one per
+route, two app cases and a shared script-free test. Expected failures in
+the separate mutation run do not count toward the passing total.
+
+The book suite opened all 366 HTML files at 390 px in Chromium. It checks
 local links and fragments, reading order, horizontal overflow, template
 holes and console errors. Quotation checking cannot establish the accuracy
 of every sentence. The app browser suites use Chromium profiles.
@@ -86,16 +95,18 @@ From the Git root with Node and pnpm installed, run the following.
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm run verify
+pnpm run verify:advanced
 pnpm run audit:registry
 pnpm run capstone
 ```
 
 The offline dependency check compares declared versions with the inventory.
 The registry command rechecks the version-specific records and package
-integrities. To see today's tags and advisories, run the following in each
-application after following its database and environment setup. The first
+integrities. To see today's tags and advisories, run the following in each of the original eight
+applications after following its database and environment setup. The first
 command reports the intentionally isolated lint compiler. In Meridian also
 run `pnpm run verify:package`. Run application browser suites sequentially
 because their default ports overlap.

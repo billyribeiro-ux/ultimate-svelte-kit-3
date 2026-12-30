@@ -109,6 +109,25 @@ const briefs = {
 	}
 } satisfies Record<string, Brief>;
 
+const practice = {
+	strikeflow:
+		'Submit the same field twice through a named page action. Then submit a single bad address and a valid one, both with scripting off and after hydration. Explain which checks survive a direct POST. Add a case for a file where a string is expected.',
+	halfpast:
+		'Two POST requests race for one slot. Lose the successful response, then retry with the same attempt ID. Show how to distinguish a retry from a second customer. Add a case for reusing that ID on another slot. The lab map is process-local. Transfer the invariant to the database in the real project.',
+	sequent:
+		'A fill reorders two rows while one holds an unsaved note. An older snapshot then arrives. Test both the DOM identity of the edited input and the ordering of the server revisions. Extend the test with an equal-sequence duplicate carrying different data.',
+	tessera:
+		'Zoom, unmount and remount the board. Trace the world coordinate and listener count across the three operations. Show why reading scale during the pointer event differs from capturing it on mount. Repeat with a nonzero scroll offset.',
+	sextant:
+		'A successful reply arrives after a newer refusal. Control the network order from Playwright. Reverse the outcome so a late refusal follows a newer success. Prove that both the result and the keyboard focus belong to the latest run.',
+	ostinato:
+		'Deliver absolute clock ticks 1, 4, 4, 2 and 5. Pause, then deliver 8. Explain which reads cause the effect to subscribe and which happen only in the callback. Extend the test with a resume and a second pause. Document the chosen catch-up policy.',
+	abacus:
+		'A peer commits the same value while the local user has a dirty draft. Trace revision, draft and source separately through save and reload. Write a second case with two independent editors. Show that one editor cannot clear the conflict of the other.',
+	meridian:
+		'Run the synthetic stream twice with reuse on and off. A viewer loses access, then becomes eligible later. Decide whether the original subscription can ever resume. Add an initial refusal and a new subscription after a legitimate rejoin. Check the actual server permission boundary separately.'
+} satisfies Record<keyof typeof briefs, string>;
+
 const resizeChecks = {
 	strikeflow:
 		'Measure the hero, chart host and inner table separately. At the 320px plot height requested by the home page, the table must fit and the headline must be free to wrap. Temporarily apply a border to every table cell. Which measurement detects the extra pixels first?',
@@ -140,6 +159,24 @@ export function assessment(project: keyof typeof briefs): Chapter {
 		blocks: [
 			heading('brief', 'Reproduce the problem'),
 			p(b.problem),
+			heading('independent', 'Diagnose an independent SvelteKit failure'),
+			p(practice[project]),
+			p(
+				'At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/' +
+					project +
+					'. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.'
+			),
+			{
+				type: 'terminal',
+				code:
+					'pnpm install --frozen-lockfile\npnpm --dir advanced install --frozen-lockfile\npnpm exec playwright install chromium\npnpm run lab start ' +
+					project +
+					'\npnpm run lab check ' +
+					project
+			},
+			p(
+				'Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.'
+			),
 			heading('implementation', 'Build the change in TypeScript'),
 			p(b.change),
 			...walkthrough(project),
@@ -228,6 +265,10 @@ export const incident: Chapter = {
 		p(
 			'Compare audit/incident.ndjson with your run. The reference went from 24 full reads to zero, back to 24 and then to zero. Permission checks and payload serialization continued. This demonstrates a reduction in full reads for unchanged presence, with no basis for claiming a production latency win.'
 		),
+		heading('further', 'Challenge the release in projects nine and ten'),
+		p(
+			'The historical visible p95 rose from 100.10 ms to 1,181.38 ms during the canary and stayed high on rollback. The read counts prove that the switch works. That leaves the latency question open. In Relay, prove that stale workers cannot commit. In Beacon, use the four records and twenty paired blocks to decide whether to stop. Open relay-course/dist/index.html and beacon-course/dist/index.html from the repository root.'
+		),
 		heading('handoff', 'Submit a blameless review'),
 		p(
 			'Attach the failing test, patch, four records and a timeline in UTC. Give a second person the rollback switch and ask them to recover without coaching. Assign owners and dates to a stale-access alarm, an exporter outage drill and a larger load trial. Document which measurements would cause you to abandon reuse.'
@@ -245,7 +286,7 @@ export function introduce(chapter: Chapter, project: keyof typeof briefs) {
 		type: 'why',
 		title: 'How to use this edition',
 		text: beginner
-			? 'Start with the explanations and type each example yourself. TypeScript adds checks before code runs. The browser receives JavaScript. When you reach the signup form, try it with scripting turned off. Your final exercise asks what happens when two servers handle the same form.'
+			? 'Start with the explanations and type each example yourself. TypeScript adds checks before code runs. The browser receives JavaScript. When you reach the signup form, try it with scripting turned off. Your review includes a broken form handler and a separate design question about two servers sharing a limit.'
 			: 'Use the pinned TypeScript 7.1.2 compiler for the application. The tools/lint workspace isolates TypeScript 6.0.3 for the ESLint parser. Svelte-check labels its TypeScript 7 integration experimental. Run the project check, build and browser tests together before changing a boundary.'
 	});
 	chapter.blocks.push({

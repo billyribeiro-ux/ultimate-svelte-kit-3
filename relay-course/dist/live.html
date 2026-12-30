@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recover a dashboard after disconnection · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 06 of 7</p>
+<h1>Recover a dashboard after disconnection</h1><p class="lede">A browser sleeps through eight events. Design the smallest message that lets it recover correctly.</p>
+<p>The HTML comes from a PageServerLoad snapshot. It registers relay:queue with depends. Each enhanced form uses the same POST as a native browser. Derived values compute the counters from the latest data. A second writable copy in the page would need its own reconciliation protocol.</p>
+<p>The SSE endpoint publishes a journal sequence. The client invalidates the named load only when the incoming sequence is newer. Reconnecting creates a fresh stream whose first message carries the current sequence. This works because the UI can reconstruct its entire state from a snapshot. A client applying non-idempotent deltas would need replay or resynchronisation.</p>
+<p>Read the teardown paths separately. Svelte closes EventSource on unmount. The server clears its interval on request abort or stream cancellation. desiredSize bounds queued stream chunks at this layer. It cannot tell you how many bytes a proxy has buffered.</p>
+<h2>Build and challenge it</h2><p>Disconnect the observer after it loads. Commit three changes in the other tab. Reconnect without a reload and compare both journal versions. Then delay one reload while another event arrives. Propose a single outstanding refresh plus a pending maximum sequence.</p>
+
+<details><summary>Compare with advanced/relay/src/routes/+page.svelte · lines 1–20</summary><figure class="code"><pre><code>&lt;script lang=&quot;ts&quot;&gt;
+	import { onMount } from 'svelte';
+	import { enhance } from '$app/forms';
+	import { invalidate } from '$app/navigation';
+	import type { PageProps } from './$types';
+	import './relay.css';
+	let { data, form }: PageProps = $props();
+	let linked = $state(false);
+	const due = $derived(data.jobs.filter((j) =&gt; j.state === 'ready' &amp;&amp; j.due &lt;= data.time).length);
+	const running = $derived(data.jobs.filter((j) =&gt; j.state === 'running').length);
+	onMount(() =&gt; {
+		const source = new EventSource('/events');
+		source.onopen = () =&gt; (linked = true);
+		source.onerror = () =&gt; (linked = false);
+		source.onmessage = (message) =&gt; {
+			if (Number(message.data) &gt; data.version) void invalidate('relay:queue');
+		};
+		return () =&gt; source.close();
+	});
+&lt;/script&gt;</code></pre></figure></details>
+<details><summary>Compare with advanced/relay/src/routes/events/+server.ts · lines 1–50</summary><figure class="code"><pre><code>import { queue } from '../../lib/server/instance.ts';
+import type { RequestHandler } from './$types';
+
+// A notification contains only a watermark. Reconnects always receive the current version.
+export const GET: RequestHandler = ({ request }) =&gt; {
+	const encoder = new TextEncoder();
+	let stop: () =&gt; void = () =&gt; {};
+	const stream = new ReadableStream&lt;Uint8Array&gt;({
+		start(controller) {
+			let last = -1;
+			const timer = setInterval(publish, 500);
+			function publish() {
+				if ((controller.desiredSize ?? 0) &lt;= 0) return;
+				try {
+					const version = queue().version();
+					if (version !== last) {
+						controller.enqueue(encoder.encode('data: ' + version + '\n\n'));
+						last = version;
+					}
+				} catch (error) {
+					stop();
+					controller.error(error);
+				}
+			}
+			const abort = () =&gt; {
+				stop();
+				controller.close();
+			};
+			stop = () =&gt; {
+				clearInterval(timer);
+				request.signal.removeEventListener('abort', abort);
+			};
+			if (request.signal.aborted) abort();
+			else {
+				request.signal.addEventListener('abort', abort, { once: true });
+				publish();
+			}
+		},
+		cancel() {
+			stop();
+		}
+	});
+	return new Response(stream, {
+		headers: {
+			'content-type': 'text/event-stream',
+			'cache-control': 'no-store, no-transform',
+			'x-accel-buffering': 'no'
+		}
+	});
+};</code></pre></figure></details>
+<details><summary>Compare with tools/advanced/apps.spec.ts · lines 12–46</summary><figure class="code"><pre><code>test('Relay rejects the abandoned worker and propagates the commit to another tab', async ({
+	page,
+	context
+}) =&gt; {
+	const observer = await context.newPage();
+	const errors: string[] = [];
+	for (const p of [page, observer]) {
+		p.on('pageerror', (error) =&gt; errors.push(error.message));
+		await p.goto('http://127.0.0.1:5291');
+		await expect(p.locator('header')).toContainText('Live');
+	}
+	await page.getByLabel('Request key').fill('manifest_1');
+	await page.getByLabel('Task').fill('Export manifest');
+	await page.getByText('Queue job').click();
+	await expect(observer.locator('main')).toContainText('Export manifest');
+	await page.getByText('Claim · North').click();
+	await expect(page.getByRole('form', { name: 'Lease 1' })).toBeVisible();
+	await page.getByText('Advance 10s').click();
+	await expect(page.getByText('Clock 10s')).toBeVisible();
+	await page.getByText('Claim · South').click();
+	await expect(page.getByRole('form', { name: 'Lease 2' })).toBeVisible();
+	for (const [token, expected] of [
+		[1, 'Stale lease'],
+		[2, 'Committed receipt']
+	] as const) {
+		await page
+			.getByRole('form', { name: 'Lease ' + token })
+			.getByText('Complete')
+			.click();
+		await expect(page.getByRole('status')).toContainText(expected);
+	}
+	await expect(observer.getByText('done · 2/3')).toBeVisible();
+	await layout(page);
+	expect(errors).toEqual([]);
+});</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Show the HTML response with scripting disabled, a browser trace of reconnect and a test proving an abandoned stream releases its timer. Estimate the query rate at 2,000 connected clients and compare a shared notifier.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="recovery.html"><span class="pager__dir">← Previous</span><span class="pager__title">Crash between the effect and the journal</span></a><a class="pager__link pager__link--next" href="release.html"><span class="pager__dir">Next →</span><span class="pager__title">Defend the migration to two dispatchers</span></a></nav></main></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defend the migration to two dispatchers · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 07 of 7</p>
+<h1>Defend the migration to two dispatchers</h1><p class="lede">A second team needs higher throughput. Decide what to ship, what to measure and when to stop.</p>
+<p>The seeded test checks 3,000 steps. It uses the current database state to identify live tokens. That makes it useful for detecting inconsistent completion, but it could agree with a wrong eligibility rule. Build an independent reference model with arrays and a logical clock. Compare the state after each generated prefix.</p>
+<p>The reference uses one local file and synchronous queries. Collect a baseline on your target hardware. Record successful completions per second, queue wait, busy failures, event-loop delay and the oldest ready job. A faster average can hide starvation. Pin a maximum age and a refusal rate before running the candidate.</p>
+<p>Write the design for a second team that must maintain the previous worker during a rolling release. Explain which schema changes are additive, how leases drain, when the old binary can be restored and which persisted fields it will ignore.</p>
+<h2>Build and challenge it</h2><p>Deliver a compatible lease-renewal command without reading a model solution. A renewal must never restore expired authority. Race renew, fail and complete at the boundary. Have someone else choose an unseen failing seed and run the rollback. Repeat the experiment with the old worker still active.</p>
+<figure class="code"><pre><code>pnpm run verify:advanced</code></pre></figure>
+<details><summary>Compare with tools/advanced/core.test.ts · lines 93–120</summary><figure class="code"><pre><code>test('3,000 reproducible transitions conserve receipts and fence old leases', () =&gt; {
+	let seed = 71429;
+	const random = (n: number) =&gt; (seed = (Math.imul(1664525, seed) + 1013904223) &gt;&gt;&gt; 0) % n;
+	const q = memory();
+	let token = 0;
+	let receipts = 0;
+	for (let i = 0; i &lt; 3000; i++) {
+		const k = random(5);
+		if (k === 0) q.run({ ...submit, key: String(random(60)) });
+		else if (k === 1) token += Number(q.run(take).ok);
+		else if (k === 2) q.run(advance);
+		else {
+			const lease = random(3) ? token : random(token + 1);
+			const active = q.snapshot().jobs.some((j) =&gt; j.state === 'running' &amp;&amp; j.token === lease);
+			const result = q.run({ type: k === 3 ? 'fail' : 'complete', token: lease });
+			assert.equal(result.ok, active, 'step ' + i);
+			if (result.ok &amp;&amp; k === 4) receipts++;
+		}
+		const snapshot = q.snapshot();
+		assert.equal(snapshot.receipts, receipts);
+		assert.equal(snapshot.jobs.filter((j) =&gt; j.state === 'done').length, receipts);
+		assert(
+			snapshot.jobs.every((j) =&gt; j.tries &lt;= 3 &amp;&amp; (j.token !== null) === (j.state === 'running'))
+		);
+	}
+	assert(receipts &gt; 0);
+	q.close();
+});</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Award two points each for independent modelling, crash recovery, browser recovery, measured capacity and an independently executed downgrade. One point requires an explanation, two require reproducible evidence. Require nine and no duplicate effect or stale commit. Send the rollout question to Beacon.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="live.html"><span class="pager__dir">← Previous</span><span class="pager__title">Recover a dashboard after disconnection</span></a></nav></main></body></html>

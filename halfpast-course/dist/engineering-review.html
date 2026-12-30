@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>Two browsers see one opening. One is still showing yesterday’s availability when a provider changes hours. Trace the read and write through src/lib/server/scheduling.ts, write-queue.ts and the database. Mark the last point at which both clients can still be right.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>Two POST requests race for one slot. Lose the successful response, then retry with the same attempt ID. Show how to distinguish a retry from a second customer. Add a case for reusing that ID on another slot. The lab map is process-local. Transfer the invariant to the database in the real project.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/halfpast. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start halfpast
+pnpm run lab check halfpast</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Represent confirmation as a discriminated union of booked, occupied and invalid-local-time. Carry the confirmed instant only on booked. Map each outcome to a visible message and an explicit next action. Retain the server check for clients with scripting disabled.</p>
 

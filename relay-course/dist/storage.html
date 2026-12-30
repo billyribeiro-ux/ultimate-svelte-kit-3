@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose the commit boundary · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 02 of 7</p>
+<h1>Choose the commit boundary</h1><p class="lede">Design the schema before reading any SQL. Mark the transitions that must survive process loss together.</p>
+<p>Put uniqueness where competing writers agree. The request key is unique in jobs. The job ID is the primary key in receipts. Leases keep their history. A job points to the current token only while running. The journal orders committed observations, including refusals.</p>
+<p>BEGIN IMMEDIATE acquires the SQLite writer reservation before reading the next job. The second writer waits or gets a busy error. A plain deferred transaction can read first and fail to upgrade its snapshot. WAL permits readers to keep their own snapshot while another writer commits.</p>
+<p>The transaction callback is synchronous. An async function can return a promise before its first awaited operation finishes. This helper would then commit early. Work out how to reject promise-returning callbacks in TypeScript and add a runtime check for untyped callers. Keep network I/O outside the transaction.</p>
+<h2>Build and challenge it</h2><p>Draw the lock sequence for two writers and one dashboard reader. Reconstruct the schema in a scratch database. Explain the column order in the available index using EXPLAIN QUERY PLAN on the claim query. Compare the plan after changing the ordering to job ID alone.</p>
+
+<details><summary>Compare with advanced/relay/src/lib/server/queue.ts · lines 24–55</summary><figure class="code"><pre><code>	constructor(file: string) {
+		this.#db = new DatabaseSync(file);
+		this.#db.exec(`
+			PRAGMA busy_timeout=5000;
+			PRAGMA journal_mode=WAL;
+			CREATE TABLE IF NOT EXISTS clock(id INTEGER PRIMARY KEY CHECK(id=1), t INTEGER NOT NULL);
+			INSERT OR IGNORE INTO clock VALUES(1,0);
+			CREATE TABLE IF NOT EXISTS jobs(
+				id INTEGER PRIMARY KEY, request TEXT UNIQUE NOT NULL, task TEXT NOT NULL,
+				state TEXT NOT NULL DEFAULT 'ready', tries INTEGER NOT NULL DEFAULT 0,
+				due INTEGER NOT NULL DEFAULT 0, token INTEGER);
+			CREATE TABLE IF NOT EXISTS leases(
+				token INTEGER PRIMARY KEY, job INTEGER REFERENCES jobs(id), worker TEXT, until INTEGER);
+			CREATE TABLE IF NOT EXISTS receipts(job INTEGER PRIMARY KEY REFERENCES jobs(id), token INTEGER);
+			CREATE TABLE IF NOT EXISTS journal(seq INTEGER PRIMARY KEY, at INTEGER, detail TEXT);
+			CREATE INDEX IF NOT EXISTS available ON jobs(state,due,id);
+		`);
+	}
+	close() {
+		this.#db.close();
+	}
+	#transaction&lt;T&gt;(write: boolean, body: () =&gt; T): T {
+		this.#db.exec(write ? 'BEGIN IMMEDIATE' : 'BEGIN');
+		try {
+			const result = body();
+			this.#db.exec('COMMIT');
+			return result;
+		} catch (error) {
+			this.#db.exec('ROLLBACK');
+			throw error;
+		}
+	}</code></pre></figure></details>
+<details><summary>Compare with advanced/relay/src/lib/server/queue.ts · lines 62–77</summary><figure class="code"><pre><code>	snapshot() {
+		return this.#transaction(false, () =&gt; ({
+			time: this.#time(),
+			version: this.version(),
+			receipts: Number(this.#db.prepare('SELECT count(*) AS n FROM receipts').get()!.n),
+			jobs: this.#db
+				.prepare('SELECT id,task,state,tries,due,token FROM jobs ORDER BY id')
+				.all() as Job[],
+			leases: this.#db
+				.prepare(
+					'SELECT * FROM leases WHERE token IN (SELECT token FROM jobs) OR token IN (SELECT token FROM leases ORDER BY token DESC LIMIT 10) ORDER BY token DESC'
+				)
+				.all() as Lease[],
+			log: this.#db.prepare('SELECT * FROM journal ORDER BY seq DESC LIMIT 12').all() as Entry[]
+		}));
+	}</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Hand in the two query plans, a timeline and a crash table for every statement between BEGIN and COMMIT. Explain the event-loop impact of a synchronous five-second busy timeout.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="lost-reply.html"><span class="pager__dir">← Previous</span><span class="pager__title">A worker comes back from the dead</span></a><a class="pager__link pager__link--next" href="identity.html"><span class="pager__dir">Next →</span><span class="pager__title">Keep a retry distinct from a new request</span></a></nav></main></body></html>

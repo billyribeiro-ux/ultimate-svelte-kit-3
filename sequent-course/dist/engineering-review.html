@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>An engine refactor changes the relative order of two fills at the same price. Start at packages/core/src/apply.ts. Identify each input that can influence order, event IDs and fees. Decide what a replay must preserve for an old log.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>A fill reorders two rows while one holds an unsaved note. An older snapshot then arrives. Test both the DOM identity of the edited input and the ordering of the server revisions. Extend the test with an equal-sequence duplicate carrying different data.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/sequent. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start sequent
+pnpm run lab check sequent</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Write a typed replay comparison that returns the first mismatching sequence and its two events. Derive event types with ReturnType and indexed access. Use a switch with a never check to force a decision when a new event variant arrives. Keep clock and random inputs outside the engine.</p>
 

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keep a retry distinct from a new request · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 03 of 7</p>
+<h1>Keep a retry distinct from a new request</h1><p class="lede">A response is lost after commit. The browser sends another POST. Which layer decides whether it repeats a job?</p>
+<p>Start at the form boundary. FormData can contain files, missing values or repeated names. A generated Actions type checks the handler, while the handler still has to validate the wire data. The parser narrows to Command so the database switch can consume only fields that belong to that variant.</p>
+<p>The action returns a failure for a malformed request and a conflict for a refused state transition. The database checks the key against the normalised task. The same key and task recover the original ID. Reusing a key for a different task must produce a conflict even if the first job is already done.</p>
+<p>The global key namespace is deliberate for this single-user lab. In a hosted service two organisations may submit batch-1. Scope the key to an authorised organisation before considering a shared deployment.</p>
+<h2>Build and challenge it</h2><p>Write the native form and submit it with scripting off. Add a test that posts two different type fields. Implement a parser that refuses ambiguous commands. Extend the exercise to organisation-scoped uniqueness and migrate an existing batch without discarding receipts.</p>
+
+<details><summary>Compare with advanced/relay/src/routes/+page.server.ts · lines 1–46</summary><figure class="code"><pre><code>import { fail } from '@sveltejs/kit';
+import { queue } from '../lib/server/instance.ts';
+import type { Command } from '../lib/server/queue.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load = (({ depends, setHeaders }) =&gt; {
+	depends('relay:queue');
+	setHeaders({ 'cache-control': 'no-store' });
+	return queue().snapshot();
+}) satisfies PageServerLoad;
+
+function parse(form: FormData): Command | null {
+	const type = form.get('type');
+	if (type === 'advance') return { type };
+	if (type === 'claim') {
+		const worker = form.get('worker');
+		if (worker === 'North' || worker === 'South') return { type, worker };
+	}
+	if (type === 'complete' || type === 'fail') {
+		const raw = form.get('token');
+		if (typeof raw === 'string' &amp;&amp; /^[1-9]\d*$/.test(raw) &amp;&amp; Number.isSafeInteger(+raw))
+			return { type, token: +raw };
+	}
+	if (type === 'enqueue') {
+		const key = form.get('key');
+		const task = form.get('task');
+		if (
+			typeof key === 'string' &amp;&amp;
+			/^[\w-]{1,48}$/.test(key) &amp;&amp;
+			typeof task === 'string' &amp;&amp;
+			task.trim() &amp;&amp;
+			task.length &lt;= 80
+		)
+			return { type, key, task: task.trim() };
+	}
+	return null;
+}
+
+export const actions = {
+	default: async ({ request }) =&gt; {
+		const command = parse(await request.formData());
+		if (!command) return fail(400, { ok: false, message: 'Check the task and request key.' });
+		const result = queue().run(command);
+		return result.ok ? result : fail(409, result);
+	}
+} satisfies Actions;</code></pre></figure></details>
+<details><summary>Compare with advanced/relay/src/lib/server/queue.ts · lines 87–97</summary><figure class="code"><pre><code>				case 'enqueue': {
+					const previous = db.prepare('SELECT id,task FROM jobs WHERE request=?').get(command.key);
+					if (previous)
+						return previous.task === command.task
+							? record('Replay of job #' + previous.id)
+							: record('Key already used for another task', false);
+					const row = db
+						.prepare('INSERT INTO jobs(request,task,due) VALUES(?,?,?)')
+						.run(command.key, command.task, now);
+					return record('Queued job #' + row.lastInsertRowid);
+				}</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Demonstrate HTTP 400 for ambiguous input, 409 for incompatible reuse and one durable job after a legitimate retry. Show the down-migration decision when two organisations now share a key.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="storage.html"><span class="pager__dir">← Previous</span><span class="pager__title">Choose the commit boundary</span></a><a class="pager__link pager__link--next" href="fencing.html"><span class="pager__dir">Next →</span><span class="pager__title">Fence an expired worker</span></a></nav></main></body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crash between the effect and the journal · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 05 of 7</p>
+<h1>Crash between the effect and the journal</h1><p class="lede">An acknowledgement succeeds, then writing its audit entry fails. Can the next worker safely retry?</p>
+<p>An exception between the receipt and the journal is a stronger test than an exception before work begins. Inject a trigger that aborts the journal insert. The transaction must restore the old lease, remove the tentative receipt and leave the version unchanged. Remove the trigger and retry the same token.</p>
+<p>An explicit failure schedules the first retry ten seconds later and the next twenty seconds later. A third failure ends in a dead letter. A worker that vanishes takes a separate expiry path. Both paths charge attempts at claim time so repeated crashes cannot grant unlimited attempts.</p>
+<p>A remote side effect cannot join the local transaction. Persist a delivery intention in the same commit, deliver it separately with a stable idempotency key and handle a crash after remote acceptance. Define what an operator does if the remote system cannot recognise that key.</p>
+<h2>Build and challenge it</h2><p>Add a fourth test that expires three consecutive leases without explicit failure. Then implement an outbox and a fake remote recipient with a durable deduplication key. Kill the sender after acceptance and before marking the row sent. Run a second sender on the same file.</p>
+<figure class="code"><pre><code>node --test --test-name-pattern=&quot;receipt insertion|poison work&quot; tools/advanced/core.test.ts</code></pre></figure>
+<details><summary>Compare with tools/advanced/core.test.ts · lines 54–72</summary><figure class="code"><pre><code>test('receipt insertion rolls back if journal append fails', (t) =&gt; {
+	const dir = mkdtempSync(join(tmpdir(), 'relay-fault-'));
+	t.after(() =&gt; rmSync(dir, { recursive: true, force: true }));
+	const path = join(dir, 'fault.db');
+	const q = new Queue(path);
+	q.run(submit);
+	q.run(take);
+	const before = q.snapshot();
+	const db = new DatabaseSync(path);
+	db.exec(
+		&quot;CREATE TRIGGER fault BEFORE INSERT ON journal BEGIN SELECT RAISE(ABORT,'injected failure'); END&quot;
+	);
+	assert.throws(() =&gt; q.run({ type: 'complete', token: 1 }), /injected failure/);
+	assert.deepEqual(q.snapshot(), before);
+	db.exec('DROP TRIGGER fault');
+	db.close();
+	assert.equal(q.run({ type: 'complete', token: 1 }).ok, true);
+	q.close();
+});</code></pre></figure></details>
+<details><summary>Compare with tools/advanced/core.test.ts · lines 74–91</summary><figure class="code"><pre><code>test('request keys bind payloads, retries back off, poison work terminates', () =&gt; {
+	const q = memory();
+	q.run(submit);
+	assert.equal(q.run(submit).ok, true);
+	assert.equal(q.run({ ...submit, task: 'other' }).ok, false);
+	assert.equal(q.snapshot().jobs.length, 1);
+	for (let token = 1; token &lt;= 3; token++) {
+		assert.equal(q.run(take).ok, true);
+		q.run({ type: 'fail', token });
+		for (let i = 0; i &lt; 2 ** (token - 1); i++) {
+			assert.equal(q.run(take).ok, false);
+			q.run(advance);
+		}
+	}
+	assert.equal(q.snapshot().jobs[0]?.state, 'dead');
+	assert.equal(q.run(take).ok, false);
+	q.close();
+});</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Show one recipient-side effect after two delivery attempts. Price the storage cost of retaining deduplication keys for 30 days at 50 jobs per second. State what changes when the retention window expires.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="fencing.html"><span class="pager__dir">← Previous</span><span class="pager__title">Fence an expired worker</span></a><a class="pager__link pager__link--next" href="live.html"><span class="pager__dir">Next →</span><span class="pager__title">Recover a dashboard after disconnection</span></a></nav></main></body></html>

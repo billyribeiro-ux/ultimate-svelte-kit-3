@@ -11,7 +11,9 @@
 		"audit:registry": "node tools/dependencies.ts --registry",
 		"courses": "node tools/courses.ts",
 		"verify": "pnpm run check && pnpm run courses && pnpm exec playwright test",
-		"capstone": "node tools/incident.ts"
+		"capstone": "node tools/incident.ts",
+		"lab": "node tools/advanced/practice.ts",
+		"verify:advanced": "pnpm --dir advanced -r check && pnpm --dir advanced -r build && node --test tools/advanced/core.test.ts && playwright test -c tools/advanced/playwright.config.ts && pnpm run lab prove"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.66.1",

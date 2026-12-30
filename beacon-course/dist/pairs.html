@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run a paired experiment · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 04 of 7</p>
+<h1>Run a paired experiment</h1><p class="lede">The machine becomes slower as the trial runs. Which comparison is still useful?</p>
+<p>Pair two fresh Meridian processes on copies of the same seed. One has reuse off, the other on. Measure twenty visible changes in each. Shuffle ten control-first and ten candidate-first blocks before starting. Order balancing reduces systematic warm-up bias. It cannot remove carryover or correlated load on the shared host.</p>
+<p>The harness checks telemetry, document delivery and browser errors before emitting a block. It aborts on failure. Treat an incomplete trial as incomplete. Repeating only failed blocks or stopping after an attractive p-value changes the sampling plan.</p>
+<p>Beacon starts with the archived trial in audit/paired.ndjson. Each JSON line contains id, first, control, candidate, errors and consistent. Both arms are arrays of durations in milliseconds, in observation order. Use the two-block pilot to debug collection. Keep pilot observations out of the final analysis.</p>
+<h2>Build and challenge it</h2><p>Record the machine, commit, sample plan, budget and stopping rules. Run the commands sequentially. Paste the second file into the paired-block field. Repeat the analysis separately by execution order. Compare the first observation in each arm with later observations.</p>
+<figure class="code"><pre><code>node tools/incident.ts --paired --pilot &gt; pilot.ndjson
+node tools/incident.ts --paired &gt; pairs.ndjson</code></pre></figure>
+<details><summary>Compare with tools/incident.ts · lines 212–235</summary><figure class="code"><pre><code>	if (paired) {
+		// Shuffle an exactly balanced order before the trial. Never stop early on a good p-value.
+		const order = Array.from({ length: size }, (_, i) =&gt; i &lt; size / 2);
+		for (let i = order.length - 1; i &gt; 0; i--) {
+			const j = randomInt(i + 1);
+			[order[i], order[j]] = [order[j]!, order[i]!];
+		}
+		for (const [i, candidateFirst] of order.entries()) {
+			const id = 'block-' + (i + 1);
+			const first = await phase(browser, db, key, id + '-first', candidateFirst, 20);
+			const second = await phase(browser, db, key, id + '-second', !candidateFirst, 20);
+			// A failed read, edit, delivery or browser assertion aborts the run before emission.
+			const [control, candidate] = candidateFirst ? [second, first] : [first, second];
+			console.log(
+				JSON.stringify({
+					id,
+					first: candidateFirst ? 'candidate' : 'control',
+					control: control.samples,
+					candidate: candidate.samples,
+					errors: control.report.errors + candidate.report.errors,
+					consistent: true
+				})
+			);
+		}</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Verify 20 unique blocks, ten in each order and 800 timings. Report any unfinished run and the guard that stopped it. Explain why 800 observations cannot supply 800 independent votes.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="schema.html"><span class="pager__dir">← Previous</span><span class="pager__title">Make telemetry a typed boundary</span></a><a class="pager__link pager__link--next" href="inference.html"><span class="pager__dir">Next →</span><span class="pager__title">Derive the test before using it</span></a></nav></main></body></html>

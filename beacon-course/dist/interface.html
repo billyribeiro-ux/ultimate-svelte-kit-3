@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a decision that survives hydration · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 06 of 7</p>
+<h1>Build a decision that survives hydration</h1><p class="lede">The incident commander has a browser with scripting disabled. What information and controls survive?</p>
+<p>Read the archived rehearsal through a server-only import. The server load returns the original report. A POST validates the text and returns a replacement. Use PageProps and a derived value to select the current report. Avoid module-level mutable request state that could expose one submission to another reviewer.</p>
+<p>Use the same named text fields for both submission paths. The enhanced path calls update with reset disabled so the operator can revise the input. Render errors with an alert. If the action fails, explain exactly which earlier report is displayed. A stale approval next to an invalid submission invites a mistake.</p>
+<p>Render each phase under a stable key and scale every bar by the same maximum. Include the budget in that maximum. Label bars with actual values and render the verdict as text. This preserves the decision when colour, motion or client scripting is unavailable.</p>
+<h2>Build and challenge it</h2><p>Build the report from the form contract first. Submit a valid report, then an invalid line, in two concurrent contexts. Confirm that neither result leaks and that no previous approval survives the failure. Run the same submissions with JavaScript disabled.</p>
+
+<details><summary>Compare with advanced/beacon/src/routes/+page.server.ts · lines 1–26</summary><figure class="code"><pre><code>import { fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import { assess } from '../lib/policy.ts';
+import history from '../../../../audit/incident.ndjson?raw';
+import trial from '../../../../audit/paired.ndjson?raw';
+
+export const load = (() =&gt; ({
+	history,
+	trial,
+	report: assess(history, trial)
+})) satisfies PageServerLoad;
+
+export const actions = {
+	default: async ({ request }) =&gt; {
+		const data = await request.formData();
+		const records = data.get('history');
+		const trial = data.get('trial');
+		if (typeof records !== 'string' || typeof trial !== 'string')
+			return fail(400, { issue: 'Expected two text fields.' });
+		try {
+			return { report: assess(records, trial), history: records, trial };
+		} catch (error) {
+			return fail(422, { issue: error instanceof Error ? error.message : 'Invalid trial.' });
+		}
+	}
+} satisfies Actions;</code></pre></figure></details>
+<details><summary>Compare with advanced/beacon/src/routes/+page.svelte · lines 1–10</summary><figure class="code"><pre><code>&lt;script lang=&quot;ts&quot;&gt;
+	import type { PageProps } from './$types';
+	import { enhance } from '$app/forms';
+	import { policy } from '../lib/policy.ts';
+	import './beacon.css';
+	let { data, form }: PageProps = $props();
+	const report = $derived(form?.report ?? data.report);
+	const peak = $derived(Math.max(policy.ceiling, ...report.rows.map((row) =&gt; row.visibleP95ms)));
+	const submitted = $derived(form?.report !== undefined);
+&lt;/script&gt;</code></pre></figure></details>
+<details><summary>Compare with advanced/beacon/src/routes/+page.svelte · lines 68–91</summary><figure class="code"><pre><code>		&lt;form
+			method=&quot;POST&quot;
+			{@attach enhance(() =&gt; async ({ update }) =&gt; {
+				await update({ reset: false });
+			})}
+		&gt;
+			&lt;label&gt;
+				Four rehearsal records&lt;textarea
+					name=&quot;history&quot;
+					maxlength=&quot;48000&quot;
+					rows=&quot;6&quot;
+					value={form?.history ?? data.history}&gt;&lt;/textarea&gt;
+			&lt;/label&gt;
+			&lt;label&gt;
+				Paired blocks (optional)&lt;textarea
+					name=&quot;trial&quot;
+					maxlength=&quot;48000&quot;
+					rows=&quot;3&quot;
+					placeholder=&quot;Control and candidate timings from matched runs&quot;
+					value={form?.trial ?? data.trial}&gt;&lt;/textarea&gt;
+			&lt;/label&gt;
+			{#if form?.issue}&lt;p role=&quot;alert&quot;&gt;{form.issue} Showing the recorded rehearsal.&lt;/p&gt;{/if}
+			&lt;button&gt;Evaluate&lt;/button&gt;
+		&lt;/form&gt;</code></pre></figure></details>
+<details><summary>Compare with tools/advanced/apps.spec.ts · lines 48–64</summary><figure class="code"><pre><code>test('Beacon rejects a truncated report, restores the real rehearsal and fits narrow screens', async ({
+	page
+}) =&gt; {
+	await page.goto('http://127.0.0.1:5292');
+	await expect(page.getByRole('heading', { name: 'Stop' })).toBeVisible();
+	const field = page.getByLabel('Four rehearsal records');
+	const history = await field.inputValue();
+	await field.fill(history.split('\n')[0]!);
+	await page.getByText('Evaluate', { exact: true }).click();
+	await expect(page.getByRole('alert')).toContainText('four phases');
+	await field.fill(history);
+	await page.getByText('Evaluate', { exact: true }).click();
+	await expect(page.getByText(/Submitted trial/)).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Stop' })).toBeVisible();
+	await layout(page);
+	await expect(page.getByText('18 / 20 blocks', { exact: false })).toBeVisible();
+});</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Provide DOM assertions for the heading, error, dataset label and keyboard path at 320px. Record which result HTML was served before hydration and which state the client then owned.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="inference.html"><span class="pager__dir">← Previous</span><span class="pager__title">Derive the test before using it</span></a><a class="pager__link pager__link--next" href="board.html"><span class="pager__dir">Next →</span><span class="pager__title">Chair the release review</span></a></nav></main></body></html>

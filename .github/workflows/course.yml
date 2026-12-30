@@ -15,5 +15,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run verify
+      - run: pnpm --dir advanced install --frozen-lockfile
+      - run: pnpm run verify:advanced
       - run: git diff --exit-code && test -z "$(git ls-files --others --exclude-standard)"
       - run: pnpm run capstone

@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>An editor saves a checkpoint while another tab is disconnected. Decide whether the label names local intent or acknowledged state. Trace the checkpoint controls in Workspace.svelte and History.svelte and the message that permits a restore.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>Zoom, unmount and remount the board. Trace the world coordinate and listener count across the three operations. Show why reading scale during the pointer event differs from capturing it on mount. Repeat with a nonzero scroll offset.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/tessera. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start tessera
+pnpm run lab check tessera</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Give the control a typed state machine for pending, acknowledged and refused. Tie the acknowledgement to a version and make a stale reply harmless. Surface waiting and refusal to keyboard and screen reader users. Keep local drawing available while waiting.</p>
 

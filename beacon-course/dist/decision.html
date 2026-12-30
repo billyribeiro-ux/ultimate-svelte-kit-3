@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Should this release stop? · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 01 of 7</p>
+<h1>Should this release stop?</h1><p class="lede">Meridian eliminated 24 document reads. The canary took longer to appear on screen. Make a decision before opening Beacon.</p>
+<p>Open audit/incident.ndjson. In each phase Ben changes stops twelve times. Ana observes each change. Sextant records the server work. Separate three propositions on paper. The server did fewer full reads. The change reached the reader. The reader saw it sooner. For each proposition identify the actual measurement that could support it.</p>
+<p>The recorded baseline visible p95 was 100.10 ms. Canary was 1,181.38 ms, rollback 1,140.25 ms and rollout 1,179.12 ms. The slow rollback matters because it disabled the optimisation. A slow observation justifies a pause under a latency policy, but these four runs cannot isolate a cause.</p>
+<p>Beacon uses a teaching policy of 750 ms absolute visible p95 and a paired margin of 50 ms. These are explicit design choices for the exercise. They were chosen after the original historical run. Treat that run as exploratory. Register a policy and sample size before collecting new data.</p>
+<h2>Build and challenge it</h2><p>Write a one-paragraph decision for the incident commander. Name the customer-visible signal, which process you would replace, who can stop the rollout and what you will measure next. Run Beacon and reconcile the four bars with the raw records.</p>
+<figure class="code"><pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm --dir advanced/beacon run dev</code></pre></figure>
+<details><summary>Compare with audit/incident.ndjson · lines 1–4</summary><figure class="code"><pre><code>{&quot;label&quot;:&quot;baseline&quot;,&quot;events&quot;:12,&quot;snapshots&quot;:24,&quot;fullReads&quot;:24,&quot;editReadbacks&quot;:2,&quot;snapshotP95ms&quot;:2.14,&quot;visibleP95ms&quot;:100.1,&quot;loginToLiveMs&quot;:[334,945],&quot;rssKiB&quot;:161904,&quot;errors&quot;:0}
+{&quot;label&quot;:&quot;canary&quot;,&quot;events&quot;:12,&quot;snapshots&quot;:24,&quot;fullReads&quot;:0,&quot;editReadbacks&quot;:2,&quot;snapshotP95ms&quot;:2.04,&quot;visibleP95ms&quot;:1181.38,&quot;loginToLiveMs&quot;:[284,461],&quot;rssKiB&quot;:156848,&quot;errors&quot;:0}
+{&quot;label&quot;:&quot;rollback&quot;,&quot;events&quot;:12,&quot;snapshots&quot;:24,&quot;fullReads&quot;:24,&quot;editReadbacks&quot;:2,&quot;snapshotP95ms&quot;:4.32,&quot;visibleP95ms&quot;:1140.25,&quot;loginToLiveMs&quot;:[286,482],&quot;rssKiB&quot;:161360,&quot;errors&quot;:0}
+{&quot;label&quot;:&quot;rollout&quot;,&quot;events&quot;:12,&quot;snapshots&quot;:24,&quot;fullReads&quot;:0,&quot;editReadbacks&quot;:2,&quot;snapshotP95ms&quot;:1.35,&quot;visibleP95ms&quot;:1179.12,&quot;loginToLiveMs&quot;:[289,443],&quot;rssKiB&quot;:156656,&quot;errors&quot;:0}</code></pre></figure></details>
+<details><summary>Compare with advanced/beacon/src/lib/policy.ts · lines 1–13</summary><figure class="code"><pre><code>const phases = ['baseline', 'canary', 'rollback', 'rollout'] as const;
+type Phase = (typeof phases)[number];
+type Row = {
+	label: Phase;
+	events: number;
+	snapshots: number;
+	fullReads: number;
+	editReadbacks: number;
+	visibleP95ms: number;
+	snapshotP95ms: number;
+	errors: number;
+};
+export const policy = { ceiling: 750, margin: 50, minimumPairs: 20, minimumSamples: 20 } as const;</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Show the four read fractions, the absolute latency breaches and one alternative explanation for the rollback. Mark any claim the evidence cannot support.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--next" href="measure.html"><span class="pager__dir">Next →</span><span class="pager__title">Measure both sides of a live update</span></a></nav></main></body></html>

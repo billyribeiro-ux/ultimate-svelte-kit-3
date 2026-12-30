@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chair the release review · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 07 of 7</p>
+<h1>Chair the release review</h1><p class="lede">A favourable paired trial arrives after an absolute latency breach. The service owner wants to proceed.</p>
+<p>Implement the order of precedence explicitly. Stop on a lost edit, missing work, incorrect read fraction, observed errors or a budget breach. Hold a healthy but underpowered or unbalanced trial. Review means the automatic checks permit a human decision. There is no automatic deployment.</p>
+<p>The archived paired run has 18 wins in 20 blocks. The two misses are blocks 3 and 4. Check those differences by hand. The three historical breaches still stop the release. The harness runs local replacements sequentially. It has no geographic traffic split, autonomous worker fleet or independent production monitor. Draw a staged deployment with a live control population, a process for draining existing subscriptions, and a check that old clients continue to understand the new server.</p>
+<p>Change the assignment. Use Relay as the system under review. Measure claim-to-receipt latency under worker death. Define the treatment, how a permanently missing receipt contributes to the result and how a retry is matched to its original job. Create a versioned input for this domain instead of relabelling presence spans.</p>
+<h2>Build and challenge it</h2><p>Present a two-page proposal to the owners of Relay and Meridian. Implement the second evidence adapter independently. Ask a reviewer to choose an unseen failure and operate rollback using only your runbook. Reconcile a disagreement over whether the service should stop. Record which observation would reverse the decision.</p>
+<figure class="code"><pre><code>pnpm run verify
+pnpm run verify:advanced</code></pre></figure>
+<details><summary>Compare with advanced/beacon/src/lib/policy.ts · lines 102–167</summary><figure class="code"><pre><code>export function assess(history: string, trial = '') {
+	const input = lines(history);
+	requireValue(input.length === 4, 'Provide the four phases in execution order.');
+	const rows = input.map(phase);
+	const stops: string[] = [];
+	const holds: string[] = [];
+	for (const [i, row] of rows.entries()) {
+		if (
+			row.errors ||
+			row.editReadbacks &lt; 2 ||
+			row.snapshots &lt; 2 * row.events ||
+			row.fullReads !== (i % 2 ? 0 : row.snapshots)
+		)
+			stops.push(row.label + ' failed the read, error or freshness guard.');
+		if (row.events !== rows[0]!.events) holds.push('Phase workloads differ.');
+		if (row.visibleP95ms &gt; policy.ceiling)
+			stops.push(row.label + ' exceeded the visible latency budget.');
+	}
+	let wins = 0;
+	let controlFirst = 0;
+	const seen = new Set&lt;string&gt;();
+	const pairs = trial.trim() ? lines(trial) : [];
+	requireValue(pairs.length &lt;= 64, 'Provide at most 64 pairs.');
+	for (const pair of pairs) {
+		record(pair);
+		requireValue(
+			typeof pair.id === 'string' &amp;&amp; pair.id.trim() &amp;&amp; !seen.has(pair.id),
+			'Expected a unique block ID.'
+		);
+		seen.add(pair.id);
+		requireValue(
+			pair.first === 'control' || pair.first === 'candidate',
+			'Missing execution order.'
+		);
+		if (pair.first === 'control') controlFirst++;
+		requireValue(
+			Array.isArray(pair.control) &amp;&amp;
+				Array.isArray(pair.candidate) &amp;&amp;
+				pair.control.length === pair.candidate.length,
+			'Match each block by observation count.'
+		);
+		const control = p95(pair.control);
+		const candidate = p95(pair.candidate);
+		if (count(pair.errors) || pair.consistent !== true)
+			stops.push('A pair reported errors or inconsistent results.');
+		if (Math.max(candidate, control) &gt; policy.ceiling)
+			stops.push('A paired window exceeded the budget.');
+		if (candidate - control &lt; policy.margin) wins++;
+	}
+	const tail = signTail(pairs.length, wins);
+	if (pairs.length &lt; policy.minimumPairs)
+		holds.push('Collect at least 20 independent paired blocks.');
+	else {
+		if (Math.abs(2 * controlFirst - pairs.length) &gt; 1)
+			holds.push('Balance control-first and candidate-first blocks.');
+		if (tail &gt; 0.05) holds.push('Insufficient evidence for the latency margin.');
+	}
+	return {
+		verdict: stops.length ? 'Stop' : holds.length ? 'Hold' : 'Review',
+		reasons: [...new Set([...stops, ...holds])],
+		rows,
+		pairs: pairs.length,
+		wins,
+		tail
+	};
+}</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Require a reproducible trial, a failure that the old decision rule missed, independent rollback, a migration plan and a written dissent. Score each from zero to two. Reserve two for independently reproduced work. Require nine and no missing or unauthorised result. Record continued ownership and a follow-up date.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="interface.html"><span class="pager__dir">← Previous</span><span class="pager__title">Build a decision that survives hydration</span></a></nav></main></body></html>

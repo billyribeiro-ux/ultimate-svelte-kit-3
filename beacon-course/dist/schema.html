@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make telemetry a typed boundary · Beacon</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Beacon</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 03 of 7</p>
+<h1>Make telemetry a typed boundary</h1><p class="lede">What happens if a missing field becomes zero during parsing?</p>
+<p>An NDJSON line is one JSON value. A valid value could still be a string or null. Treat the parser output as unknown, narrow to a record, then validate each field. A type assertion alone cannot make a count integral or a duration finite.</p>
+<p>The four phase names are a tuple. The type of a phase is the union obtained by indexing that tuple with number. Validate execution order at the same boundary. A sorted report could hide a rollback attempted before the candidate started.</p>
+<p>Reject impossible counts before applying policy. Missing required measurements should produce a 422 response with a useful correction. A valid report documenting a failed release should render normally. That distinction prevents a failed experiment from vanishing into a parser metric.</p>
+<h2>Build and challenge it</h2><p>Write the decoder without a cast to the final type. Test null, a numeric string, a negative value, duplicated phases, 1e999 and a truncated input. Add a versioned schema that accepts a new optional metric and explicitly rejects an unknown required unit.</p>
+
+<details><summary>Compare with advanced/beacon/src/lib/policy.ts · lines 15–72</summary><figure class="code"><pre><code>function requireValue(test: unknown, issue: string): asserts test {
+	if (!test) throw new Error(issue);
+}
+function record(value: unknown): asserts value is Record&lt;string, unknown&gt; {
+	requireValue(
+		value &amp;&amp; typeof value === 'object' &amp;&amp; !Array.isArray(value),
+		'Expected one object per line.'
+	);
+}
+function count(value: unknown) {
+	requireValue(
+		typeof value === 'number' &amp;&amp; Number.isSafeInteger(value) &amp;&amp; value &gt;= 0,
+		'Invalid count.'
+	);
+	return value;
+}
+function duration(value: unknown) {
+	requireValue(
+		typeof value === 'number' &amp;&amp; Number.isFinite(value) &amp;&amp; value &gt;= 0 &amp;&amp; value &lt;= 3_600_000,
+		'Invalid duration.'
+	);
+	return value;
+}
+function lines(input: string): unknown[] {
+	requireValue(input.length &lt;= 48_000, 'Input exceeds the 48,000 character limit.');
+	return input
+		.trim()
+		.split(/\r?\n/)
+		.map((line, i) =&gt; {
+			try {
+				return JSON.parse(line) as unknown;
+			} catch {
+				throw new Error('Invalid JSON on line ' + (i + 1) + '.');
+			}
+		});
+}
+function phase(value: unknown, index: number): Row {
+	record(value);
+	const label = phases[index];
+	requireValue(
+		label &amp;&amp; value.label === label,
+		'Expected phase ' + label + ' at line ' + (index + 1) + '.'
+	);
+	const events = count(value.events);
+	const snapshots = count(value.snapshots);
+	const fullReads = count(value.fullReads);
+	requireValue(events &gt; 0 &amp;&amp; fullReads &lt;= snapshots, 'Impossible event or read counts.');
+	return {
+		label,
+		events,
+		snapshots,
+		fullReads,
+		editReadbacks: count(value.editReadbacks),
+		errors: count(value.errors),
+		visibleP95ms: duration(value.visibleP95ms),
+		snapshotP95ms: duration(value.snapshotP95ms)
+	};
+}</code></pre></figure></details>
+<details><summary>Compare with tools/advanced/core.test.ts · lines 150–177</summary><figure class="code"><pre><code>test('fail closed on missing, malformed, repeated and impossible evidence', () =&gt; {
+	for (const input of [
+		'',
+		'null',
+		history.repeat(2),
+		history.replace('baseline', 'rollback'),
+		history.replace('24', '-1'),
+		history.replace('24', '&quot;24&quot;')
+	])
+		assert.throws(() =&gt; assess(input));
+	assert.throws(() =&gt; assess(healthy, trial(20).replace('block-1', 'block-0')));
+	assert.throws(() =&gt; assess(healthy, trial(20).replace('100,100', '100')));
+	assert.equal(
+		assess(
+			healthy.replace('&quot;snapshots&quot;:24,&quot;fullReads&quot;:24', '&quot;snapshots&quot;:0,&quot;fullReads&quot;:0'),
+			trial(20)
+		).verdict,
+		'Stop'
+	);
+	assert.equal(
+		assess(healthy.replace('&quot;editReadbacks&quot;:2', '&quot;editReadbacks&quot;:1'), trial(20)).verdict,
+		'Stop'
+	);
+	assert.equal(
+		assess(healthy, trial(20).replace('&quot;consistent&quot;:true', '&quot;consistent&quot;:false')).verdict,
+		'Stop'
+	);
+});</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Hand a team using the previous schema a compatibility table and two fixtures. Require an error with a record number and no echo of a raw query. Explain where to enforce the request byte limit before parsing the form.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="measure.html"><span class="pager__dir">← Previous</span><span class="pager__title">Measure both sides of a live update</span></a><a class="pager__link pager__link--next" href="pairs.html"><span class="pager__dir">Next →</span><span class="pager__title">Run a paired experiment</span></a></nav></main></body></html>

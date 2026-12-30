@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fence an expired worker · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 04 of 7</p>
+<h1>Fence an expired worker</h1><p class="lede">At exactly t = 10 a second worker starts. Which attempt may write?</p>
+<p>The scenario clock advances by explicit transactions. A lease granted at time zero owns the interval from zero inclusive to ten exclusive. Expiry uses due less than or equal to now. Completion requires due greater than now. There is no instant at which both tests should pass.</p>
+<p>Claims select an eligible job by due time and then ID. Inserting a lease generates a new token. The update stores that token before commit. A late completion must present the current token inside the write transaction. Checking its historical existence would accept a former owner.</p>
+<p>Never infer worker identity from this token in a hosted service. It is a sequence number in a local demonstration. A real worker also needs authenticated scope. If old lease rows are ever deleted, preserve the high-water mark so an old token cannot become current again.</p>
+<h2>Build and challenge it</h2><p>Rebuild the claim branch without looking at the listing. Draw two legal serial histories for expiry racing completion. Temporarily replace the token test with a lookup by historical job ID. Run the two-process test and show the first violated assertion.</p>
+<figure class="code"><pre><code>node --test --test-name-pattern=&quot;two Node processes&quot; tools/advanced/core.test.ts</code></pre></figure>
+<details><summary>Compare with advanced/relay/src/lib/server/queue.ts · lines 98–123</summary><figure class="code"><pre><code>				case 'advance': {
+					db.exec('UPDATE clock SET t=t+10');
+					const expired = db
+						.prepare(
+							`UPDATE jobs SET token=NULL,
+						state=CASE WHEN tries&gt;=3 THEN 'dead' ELSE 'ready' END
+						WHERE state='running' AND due&lt;=?`
+						)
+						.run(now + 10);
+					return record('Clock +10s · expired ' + expired.changes);
+				}
+				case 'claim': {
+					const job = db
+						.prepare(&quot;SELECT id FROM jobs WHERE state='ready' AND due&lt;=? ORDER BY due,id LIMIT 1&quot;)
+						.get(now);
+					if (!job) return record('No job is due', false);
+					const lease = db
+						.prepare('INSERT INTO leases(job,worker,until) VALUES(?,?,?)')
+						.run(job.id!, command.worker, now + 10);
+					db.prepare(
+						&quot;UPDATE jobs SET state='running', tries=tries+1, token=?, due=? WHERE id=?&quot;
+					).run(lease.lastInsertRowid, now + 10, job.id!);
+					return record(
+						command.worker + ' claimed #' + job.id + ' · lease ' + lease.lastInsertRowid
+					);
+				}</code></pre></figure></details>
+<details><summary>Compare with advanced/relay/src/lib/server/queue.ts · lines 124–146</summary><figure class="code"><pre><code>				case 'complete':
+				case 'fail': {
+					// Match the current grant inside the same transaction that writes the receipt.
+					const job = db
+						.prepare(&quot;SELECT id,tries FROM jobs WHERE token=? AND state='running' AND due&gt;?&quot;)
+						.get(command.token, now);
+					if (!job) return record('Stale lease ' + command.token + ' refused', false);
+					if (command.type === 'complete') {
+						db.prepare('INSERT INTO receipts VALUES(?,?)').run(job.id!, command.token);
+						db.prepare(&quot;UPDATE jobs SET state='done', token=NULL WHERE id=?&quot;).run(job.id!);
+						return record('Committed receipt for #' + job.id);
+					}
+					const tries = Number(job.tries);
+					const due = now + 10 * 2 ** (tries - 1);
+					db.prepare('UPDATE jobs SET state=?, token=NULL, due=? WHERE id=?').run(
+						tries &gt;= 3 ? 'dead' : 'ready',
+						due,
+						job.id!
+					);
+					return record(
+						tries &gt;= 3 ? 'Dead letter #' + job.id : 'Retry #' + job.id + ' at ' + due + 's'
+					);
+				}</code></pre></figure></details>
+<details><summary>Compare with tools/advanced/core.test.ts · lines 17–52</summary><figure class="code"><pre><code>test(
+	'two Node processes race for one durable grant, then reopen after exit',
+	{ timeout: 15000 },
+	async (t) =&gt; {
+		const dir = mkdtempSync(join(tmpdir(), 'relay-'));
+		t.after(() =&gt; rmSync(dir, { force: true, recursive: true }));
+		const file = join(dir, 'race.db');
+		const seed = new Queue(file);
+		seed.run(submit);
+		seed.close();
+		const workers = ['North', 'South'].map((worker) =&gt;
+			fork(new URL('./competitor.ts', import.meta.url), [file, worker])
+		);
+		t.after(() =&gt;
+			workers.forEach((child) =&gt; {
+				if (child.exitCode === null) child.kill();
+			})
+		);
+		const exits = workers.map((child) =&gt; once(child, 'exit'));
+		for (const [ready] of await Promise.all(workers.map((child) =&gt; once(child, 'message'))))
+			assert.equal(ready, 'ready');
+		const results = workers.map((child) =&gt; once(child, 'message'));
+		for (const child of workers) child.send('go');
+		assert.equal((await Promise.all(results)).filter(([msg]) =&gt; (msg as Result).ok).length, 1);
+		for (const [status] of await Promise.all(exits)) assert.equal(status, 0);
+		const q = new Queue(file);
+		assert.equal(q.snapshot().leases.length, 1);
+		q.run(advance);
+		q.run(take);
+		assert.equal(q.run({ type: 'complete', token: 1 }).ok, false);
+		assert.equal(q.run({ type: 'complete', token: 2 }).ok, true);
+		assert.equal(q.run({ type: 'complete', token: 2 }).ok, false);
+		assert.equal(q.snapshot().receipts, 1);
+		q.close();
+	}
+);</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Submit the two process IDs, winning lease and losing response from a run you instrumented. Repeat after the original processes have exited. Include the smallest trace that breaks the unsafe version.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--prev" href="identity.html"><span class="pager__dir">← Previous</span><span class="pager__title">Keep a retry distinct from a new request</span></a><a class="pager__link pager__link--next" href="recovery.html"><span class="pager__dir">Next →</span><span class="pager__title">Crash between the effect and the journal</span></a></nav></main></body></html>

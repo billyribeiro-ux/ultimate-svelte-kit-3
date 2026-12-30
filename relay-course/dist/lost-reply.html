@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A worker comes back from the dead · Relay</title><link rel="stylesheet" href="course.css">
+</head><body class="is-home"><main class="home">
+<a href="index.html">← Building Relay</a>
+<article style="overflow-wrap:anywhere"><p class="eyebrow">Chapter 01 of 7</p>
+<h1>A worker comes back from the dead</h1><p class="lede">A customer sees one export. North and South both claim to have finished it. Which fact in the database could settle the dispute?</p>
+<p>Begin with the terminal in Halfpast. A process-local promise queue serialises the writers it can see. Start a second process and each has its own tail. Relay moves authority to one SQLite file. The two browser buttons simulate workers. The concurrency test later opens the same file from separate Node processes.</p>
+<p>A job is the durable intention to do work. A lease grants temporary authority to one attempt. A receipt records the effect we can commit locally. A client request key, a job ID and a lease token have three different lifetimes. Reusing one identifier for all three makes an old attempt indistinguishable from a new one.</p>
+<p>Use Node 26 and the pinned pnpm from the repository. Keep this unauthenticated training console on loopback. It contains no export service. Its only external input is a short label. Run the first three commands once, then start the app and open the address printed by Vite.</p>
+<h2>Build and challenge it</h2><p>Submit export A with key batch-1 twice. Change the text and submit that key again. Claim with North, advance ten seconds, claim with South and complete North first. Predict the HTTP status, visible state and receipt count after every step. Now complete South twice.</p>
+<figure class="code"><pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm --dir advanced/relay run dev</code></pre></figure>
+<details><summary>Compare with advanced/relay/src/lib/server/queue.ts · lines 1–19</summary><figure class="code"><pre><code>import { DatabaseSync } from 'node:sqlite';
+
+export type Command =
+	| { type: 'enqueue'; key: string; task: string }
+	| { type: 'claim'; worker: 'North' | 'South' }
+	| { type: 'advance' }
+	| { type: 'complete' | 'fail'; token: number };
+
+type Job = {
+	id: number;
+	task: string;
+	state: 'ready' | 'running' | 'done' | 'dead';
+	tries: number;
+	due: number;
+	token: number | null;
+};
+type Lease = { token: number; job: number; worker: string; until: number };
+type Entry = { seq: number; at: number; detail: string };
+export type Result = { ok: boolean; message: string };</code></pre></figure></details>
+<aside class="callout callout--check"><h3>Evidence for review</h3><p>Show the network log and database state. Identify which requests may safely repeat. Give an example of an external email provider accepting a send before this database commits.</p></aside></article>
+<nav class="pager" aria-label="Chapters"><a class="pager__link pager__link--next" href="storage.html"><span class="pager__dir">Next →</span><span class="pager__title">Choose the commit boundary</span></a></nav></main></body></html>

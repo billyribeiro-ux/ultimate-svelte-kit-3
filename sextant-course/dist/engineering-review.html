@@ -37,6 +37,22 @@
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Defend a change with a failing example, a typed implementation and a repeatable release decision.</p></aside>
 			<h3 id="brief">Reproduce the problem</h3>
 <p>A tenant submits a slow query, retries after a refusal and changes the time range while the retry is in flight. Identify the validated query, tenant scope, work budget and rendered result in src/routes/[tenant]/explore/+page.svelte and its server call.</p>
+<h3 id="independent">Diagnose an independent SvelteKit failure</h3>
+<p>A successful reply arrives after a newer refusal. Control the network order from Playwright. Reverse the outcome so a late refusal follows a newer success. Prove that both the result and the keyboard focus belong to the latest run.</p>
+<p>At the repository root, prepare the lab once. Start creates an intentionally faulty copy. The first check should fail at the named assertion. Edit only your copy under advanced/labs/src/routes/attempt/sextant. Repeat the check and add a new case before comparing with the reference. The starter command preserves existing work. Run the check from the repository root after each repair.</p>
+
+<figure class="code code--terminal">
+	<figcaption>
+		<span class="code__file">terminal</span>
+		<button class="code__copy" type="button" data-copy>Copy</button>
+	</figcaption>
+	<pre><code>pnpm install --frozen-lockfile
+pnpm --dir advanced install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm run lab start sextant
+pnpm run lab check sextant</code></pre>
+</figure>
+<p>Have a reviewer choose a different input or event ordering. Predict the result before running it. A pass requires the original failure, a working repair and the new case. Then apply the reasoning to the full project below.</p>
 <h3 id="implementation">Build the change in TypeScript</h3>
 <p>Model accepted and refused results with a discriminant. Give each run an identity and retain focus on the connected retry target only while that run still owns focus. Verify tenant membership on the server for every attempt. Keep refusal messages free of query literals.</p>
 
