@@ -110,6 +110,9 @@ pnpm run lint
 pnpm run test:unit --run
 pnpm run test:e2e</code></pre>
 </figure>
+<h3 id="layout">Test a live resize</h3>
+<p>Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.</p>
+<p>Select a cell in the local sheet and scroll inside the virtual grid. Record the active address and visible range after each resize. Check that keyboard navigation can reveal the selection without scrolling the entire document sideways.</p>
 <h3 id="review">Prepare the review</h3>
 <p>Record recomputation counts for an unrelated change and a dependency change. Include an undo trace, the exact conflict policy and a downgrade path using an ordinary $state draft copied on explicit edit and reset.</p>
 <p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>

@@ -144,6 +144,9 @@ pnpm run lint
 pnpm run test:unit --run
 pnpm run test:e2e</code></pre>
 </figure>
+<h3 id="layout">Test a live resize</h3>
+<p>Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.</p>
+<p>Resize during sign-in and check for an unhandled rejection. Open a time series in Explore and compare the chart height before and after the round trip. Use skipTransition() in a browser test to reproduce snapshot cancellation on demand.</p>
 <h3 id="review">Prepare the review</h3>
 <p>Compare examined rows with returned rows for the same filter and two window sizes. Submit the query plan, a redacted trace, and a rollback threshold for refusals. Check e2e/auth.e2e.ts against the named signIn action with JavaScript disabled.</p>
 <p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>

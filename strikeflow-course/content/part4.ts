@@ -729,16 +729,18 @@ node.append(accessible, visual);`
 	if (!document.startViewTransition || prefersReducedMotion()) return;
 
 	return new Promise((resolve) => {
-		document.startViewTransition(async () => {
+		const transition = document.startViewTransition(async () => {
 			resolve();
 			await navigation.complete;
 		});
+		// Resizing can cancel the snapshots. Let navigation finish without the fade.
+		transition.ready.catch(() => resolve());
 	});
 });`
 			},
 			{
 				type: 'p',
-				text: 'The View Transitions API lets the **browser itself** animate between two DOM states — it snapshots the outgoing page, swaps in the new one, and cross-fades. The animation is then defined in plain CSS:'
+				text: 'A resize between snapshots can reject `transition.ready`. Release the navigation even when the browser skips the animation. Resolving a promise a second time has no effect. The View Transitions API lets the **browser itself** animate between two DOM states — it snapshots the outgoing page, swaps in the new one, and cross-fades. The animation is then defined in plain CSS:'
 			},
 			{
 				type: 'code',

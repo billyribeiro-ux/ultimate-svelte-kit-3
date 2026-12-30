@@ -212,18 +212,18 @@ const holdFocus: Attachment&lt;HTMLElement&gt; = (panel) =&gt; {
 import { resolve } from '$app/paths';</code></pre>
 </figure>
 <p><code>resolve('/[tenant]/traces/[traceId]', { tenant, traceId })</code> instead of a template string. The route id is a member of a union SvelteKit generates from <code>src/routes</code>, so a link to a page that was renamed is a type error rather than a 404 somebody finds a week later — and <code>eslint-plugin-svelte</code>'s <code>no-navigation-without-resolve</code> asks every <code>href</code> and every <code>goto</code> to go through it, for the same reason. The explore page imports it as <code>resolvePath</code>, because it already has a <code>resolve</code> of its own for time ranges, and the alias means the two <code>resolve</code>s cannot be confused.</p>
-<h3 id="view-transitions">View transitions, in six lines and two guards</h3>
+<h3 id="view-transitions">View transitions when the viewport changes</h3>
 
 <figure class="code">
 	<figcaption>
-		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:19-66</span></span>
+		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:19-68</span></span>
 		<button class="code__copy" type="button" data-copy>Copy</button>
 	</figcaption>
 	<pre><code class="lang-svelte">/**
  * VIEW TRANSITIONS
  * ================
  *
- * Six lines, and they are the whole of it. `onNavigate` returns a promise that
+ * The hook `onNavigate` returns a promise that
  * SvelteKit awaits before completing the navigation, so wrapping the navigation
  * in `startViewTransition` gives the browser both states of the page and lets
  * it cross-fade between them.
@@ -261,14 +261,16 @@ onNavigate((navigation) =&gt; {
 	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 	return new Promise((resolve) =&gt; {
-		document.startViewTransition(async () =&gt; {
+		const transition = document.startViewTransition(async () =&gt; {
 			resolve();
 			await navigation.complete;
 		});
+		// Resizing can cancel the snapshots. Let navigation finish without the fade.
+		transition.ready.catch(() =&gt; resolve());
 	});
 });</code></pre>
 </figure>
-<p>The guards matter as much as the feature. <code>startViewTransition</code> does not exist in every browser, and there the navigation simply happens — which is the correct fallback and needs no polyfill. And somebody who asked their system for reduced motion asked for this too; honouring it *here* rather than only in CSS means the transition is never started, which is cheaper and avoids the flash that killing a running animation produces.</p>
+<p>A browser can skip a transition after it starts. Resize during sign-in to test this case. If the two snapshots no longer fit the same viewport, <code>transition.ready</code> rejects. Its rejection handler releases the navigation so the destination still renders. <code>startViewTransition</code> does not exist in every browser, and there the navigation simply happens — which is the correct fallback and needs no polyfill. And somebody who asked their system for reduced motion asked for this too; honouring it *here* rather than only in CSS means the transition is never started, which is cheaper and avoids the flash that killing a running animation produces.</p>
 <p>There is no slide, no scale and no stagger. In a tool somebody uses for eight hours, a transition that is *noticeable* is a transition that is annoying by lunchtime.</p>
 <aside class="callout callout--note"><p>The third guard is new with SvelteKit 3, which runs the navigation hooks for shallow navigations too. Both shallow callers in this app are the wrong shape for a cross-fade — the explore page rewrites its query string every time typing settles, and the drawer slides over a page that must stay exactly where it was — so <code>navigation.shallow</code> returns early before the transition is ever started.</p></aside>
 

@@ -86,7 +86,7 @@
 
 <figure class="code">
 	<figcaption>
-		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:42-142</span></span>
+		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:42-144</span></span>
 		<button class="code__copy" type="button" data-copy>Copy</button>
 	</figcaption>
 	<pre><code class="lang-svelte">/*
@@ -128,10 +128,12 @@ onNavigate((navigation) =&gt; {
 	if (isShallowGoto(navigation)) return;
 	if (!document.startViewTransition || reducedMotion.current) return;
 	return new Promise((resolve) =&gt; {
-		document.startViewTransition(async () =&gt; {
+		const transition = document.startViewTransition(async () =&gt; {
 			resolve();
 			await navigation.complete;
 		});
+		// Resizing can cancel the snapshots. Let navigation finish without the fade.
+		transition.ready.catch(() =&gt; resolve());
 	});
 });
 
@@ -192,11 +194,11 @@ onMount(() =&gt; {
 });</code></pre>
 </figure>
 <p>Two more things in that block belong to every page. <code>afterNavigate</code> asks the browser to look for a new service worker on each client-side navigation, because the browser only looks by itself on a full page load, and a tab left open across a deploy would otherwise keep the old worker for as long as it stays open — chapter <a href="the-offline-itinerary.html">39</a> explains the worker and why the check is skipped with no network. And the last thing in the script is one line in <code>onMount</code>: a <code>data-hydrated</code> attribute on the root element. <code>onMount</code> in the root layout runs once the whole tree has hydrated, so the attribute is an honest signal that the JavaScript is running — a stylesheet can hide a control that needs it until then, and the end-to-end suite waits for it in the test that proves text typed *before* hydration survives (chapter <a href="signing-in-and-up.html">34</a>).</p>
-<p>What is left at the root is what every page shares: the fonts and stylesheet, the toaster, the deploy banner, and the two navigation hooks. <code>onNavigate</code> wraps the completion of every client-side navigation in <code>document.startViewTransition</code>, so the old page cross-fades into the new — and an element with a <code>view-transition-name</code>, like the trip title, morphs. Unless the person prefers reduced motion: then no transition is started at all. Turning the CSS off is not enough, because the browser’s own default for a view transition — a 250ms cross-fade, and a position-and-size morph of every named element — runs unless something replaces it; not starting the transition is the one switch that covers all of it. <code>beforeNavigate</code> turns the next navigation into a full page load when <code>updated.current</code> says a new build was deployed, so no chunk from the old build is ever requested — unless <code>willUnload</code> says the browser is already leaving the app, when a full load is coming anyway. A shallow <code>goto</code> is let through by all three navigation hooks, because no page changes and no chunk is asked for (the stop dialog, in chapter <a href="the-itinerary.html">27</a>).</p>
+<p>Resize while opening the trip. A change in viewport size can reject <code>transition.ready</code>, so the hook releases navigation even when the browser skips the cross-fade. What is left at the root is what every page shares: the fonts and stylesheet, the toaster, the deploy banner, and the two navigation hooks. <code>onNavigate</code> wraps the completion of every client-side navigation in <code>document.startViewTransition</code>, so the old page cross-fades into the new — and an element with a <code>view-transition-name</code>, like the trip title, morphs. Unless the person prefers reduced motion: then no transition is started at all. Turning the CSS off is not enough, because the browser’s own default for a view transition — a 250ms cross-fade, and a position-and-size morph of every named element — runs unless something replaces it; not starting the transition is the one switch that covers all of it. <code>beforeNavigate</code> turns the next navigation into a full page load when <code>updated.current</code> says a new build was deployed, so no chunk from the old build is ever requested — unless <code>willUnload</code> says the browser is already leaving the app, when a full load is coming anyway. A shallow <code>goto</code> is let through by all three navigation hooks, because no page changes and no chunk is asked for (the stop dialog, in chapter <a href="the-itinerary.html">27</a>).</p>
 
 <figure class="code">
 	<figcaption>
-		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:178-263</span></span>
+		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:180-265</span></span>
 		<button class="code__copy" type="button" data-copy>Copy</button>
 	</figcaption>
 	<pre><code class="lang-svelte">{@render children()}

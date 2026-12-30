@@ -699,7 +699,7 @@ export async function withTransaction<T>(
 				text: 'A browser at 390px found two layout bugs no unit test could see. `curl` found four API bugs in an afternoon. A load test found a file-descriptor leak. Fault injection found the corrupt-snapshot dependency. A property test found a crossed book. The single highest-value habit in this whole project was **running the thing**, repeatedly, in the shape a real user would.'
 			},
 
-			{ type: 'h3', id: 'browser-tests', text: 'Six browser tests, each of which failed first' },
+			{ type: 'h3', id: 'browser-tests', text: 'Six failures and a layout regression' },
 			{
 				type: 'p',
 				text: 'A unit test cannot see what a person sees when the venue refuses them, so a short Playwright suite in `apps/web/e2e/` does. Six tests, run against the production build by `pnpm verify`, each making the venue say no — or fail — for a real reason and asserting what the person is told:'
@@ -721,7 +721,7 @@ export async function withTransaction<T>(
 			},
 			{
 				type: 'p',
-				text: 'They are the only tests in the project that open a browser. Every other test is Vitest running in Node — no window, no clicks, just functions and real SQLite files — and that is faster, steadier and easier to read. This project once deleted Playwright altogether, for being a dependency with nothing to run. Bringing it back was a decision that had to be earned, so here is the case.'
+				text: 'A seventh browser test in `apps/web/e2e/layout.e2e.ts` guards the orders table. Resize the signed-in terminal from desktop to phone and back. Scroll the table, then check the document width. This catches a hidden column label escaping its scroll region. The six refusal cases need a browser for a different reason.'
 			},
 			{
 				type: 'why',
@@ -823,8 +823,8 @@ webServer: {
 					'You can explain what shrinking gives you that a random failure does not',
 					'You can explain why a corrupt snapshot must not stop the engine',
 					'You can explain why a vacuous test is worse than a missing one',
-					'You can explain why each browser test was run against the old code, and why they wait for `data-hydrated`',
-					'You can say why these six tests need a browser when every other test here runs in Node, and why mocking the remote functions would not have caught the bug',
+					'You can explain why the refusal tests were run against the old code and when to wait for `data-hydrated`',
+					'You can show why the layout test needs a real browser and why mocking remote functions would miss the refusal bugs',
 					'You can explain why the positions test reloads the page and checks the status, and why the password test switches JavaScript off'
 				]
 			}

@@ -232,11 +232,11 @@ cause:  the write that adds \`view=table\` fired while the router was
 				text: '`resolve(\'/[tenant]/traces/[traceId]\', { tenant, traceId })` instead of a template string. The route id is a member of a union SvelteKit generates from `src/routes`, so a link to a page that was renamed is a type error rather than a 404 somebody finds a week later — and `eslint-plugin-svelte`\'s `no-navigation-without-resolve` asks every `href` and every `goto` to go through it, for the same reason. The explore page imports it as `resolvePath`, because it already has a `resolve` of its own for time ranges, and the alias means the two `resolve`s cannot be confused.'
 			},
 
-			{ type: 'h3', id: 'view-transitions', text: 'View transitions, in six lines and two guards' },
-			code('src/routes/+layout.svelte', 19, 66),
+			{ type: 'h3', id: 'view-transitions', text: 'View transitions when the viewport changes' },
+			code('src/routes/+layout.svelte', 19, 68),
 			{
 				type: 'p',
-				text: 'The guards matter as much as the feature. `startViewTransition` does not exist in every browser, and there the navigation simply happens — which is the correct fallback and needs no polyfill. And somebody who asked their system for reduced motion asked for this too; honouring it *here* rather than only in CSS means the transition is never started, which is cheaper and avoids the flash that killing a running animation produces.'
+				text: 'A browser can skip a transition after it starts. Resize during sign-in to test this case. If the two snapshots no longer fit the same viewport, `transition.ready` rejects. Its rejection handler releases the navigation so the destination still renders. `startViewTransition` does not exist in every browser, and there the navigation simply happens — which is the correct fallback and needs no polyfill. And somebody who asked their system for reduced motion asked for this too; honouring it *here* rather than only in CSS means the transition is never started, which is cheaper and avoids the flash that killing a running animation produces.'
 			},
 			{
 				type: 'p',

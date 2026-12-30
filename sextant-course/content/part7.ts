@@ -151,7 +151,7 @@ write status AND outbox row in one transaction; a worker delivers
 			},
 
 			{ type: 'h3', id: 'seeing-hydration', text: 'A test that has to see hydration happen' },
-			code('src/routes/+layout.svelte', 68, 88),
+			code('src/routes/+layout.svelte', 70, 90),
 			{
 				type: 'p',
 				text: 'The obvious hook was the wrong one. An `afterNavigate` of type `enter` is SvelteKit’s own word for “the app has hydrated”, and the first version of this marker used it. The marker then appeared on the settings page and on no other. `enter` goes out once, a moment after hydration starts, to whichever callbacks are registered by then. `afterNavigate` registers in `onMount`, and on a page that awaits a query as it hydrates, with no `pending` snippet to stand in for it, the layout does not mount until that `await` has resolved. Three of the four workspace pages do, and the marker never appeared on them. `onMount` has no event to miss. So the marker has a test of its own, on all four workspace pages, checking both sides: absent while the bundle is held, present once it is let through.'
@@ -446,7 +446,7 @@ $ pnpm exec playwright test e2e/csp.e2e.ts
 		slug: 'verifying-it',
 		title: 'Verifying it, and the six bugs the tests found',
 		summary:
-			'337 unit tests, 149 end-to-end across two viewports, and the specific things each layer caught that the other could not.',
+			'337 unit tests, 151 end-to-end across two viewports, and the specific things each layer caught that the other could not.',
 		goal: 'Get to green, and understand what each kind of test is actually for.',
 		blocks: [
 			{
@@ -542,6 +542,11 @@ $ npx vitest run src/routes/api/v1/query
 				text: 'The end-to-end tests in `e2e/query-api.e2e.ts` still exist and still matter — they cover authentication, scopes and the `QUERY` method reaching the handler. This covers the shape of what that handler is handed, in nine milliseconds rather than two minutes.'
 			},
 
+			{
+				type: 'p',
+				text: 'In `e2e/auth.e2e.ts`, force the browser to call `skipTransition()` during sign-in. This makes the snapshot failure repeatable without timing a resize to a particular frame. Check that the query editor appears and the page reports no unhandled rejection. A successful redirect alone would miss the error.'
+			},
+
 			{ type: 'h3', id: 'the-course-too', text: 'And the course is checked too' },
 			{
 				type: 'p',
@@ -559,7 +564,7 @@ $ pnpm verify
 ✓ eslint           clean
 ✓ vitest           337 passed
 ✓ vite build       done
-✓ playwright       149 passed, 4 skipped, 2 viewports`
+✓ playwright       151 passed, 4 skipped, 2 viewports`
 			},
 
 			{

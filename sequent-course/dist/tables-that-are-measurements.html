@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tables that are measurements — Building Sequent</title>
-<meta name="description" content="Why restacking a table into cards destroys it, and the sticky-position overflow bug that took a browser to find.">
+<meta name="description" content="Why restacking a table into cards destroys it, and how an invisible column label made the whole page scroll.">
 <link rel="stylesheet" href="course.css">
 </head>
 <body>
@@ -33,7 +33,7 @@
 		<article>
 			<p class="eyebrow">Chapter 34</p>
 			<h1>Tables that are measurements</h1>
-			<p class="lede">Why restacking a table into cards destroys it, and the sticky-position overflow bug that took a browser to find.</p>
+			<p class="lede">Why restacking a table into cards destroys it, and how an invisible column label made the whole page scroll.</p>
 			<aside class="callout callout--goal"><h4>By the end of this chapter</h4><p>Make a dense table usable on a phone without throwing away the reason it is a table.</p></aside>
 			<p>The popular answer to &quot;table on mobile&quot; is to restack each row as a labelled card. Every value survives. It is the right pattern about half the time, and this venue is the other half.</p>
 
@@ -49,6 +49,8 @@
 		<button class="code__copy" type="button" data-copy>Copy</button>
 	</figcaption>
 	<pre><code class="lang-css">.scroller {
+	/* Keep absolute screen-reader labels inside this scrolling region. */
+	position: relative;
 	overflow-x: auto;
 	margin-block-start: var(--space-2);
 	/* Stops a sideways swipe at the edge from scrolling the page behind it. */
@@ -89,9 +91,9 @@
 }</code></pre>
 </figure>
 <ul><li><strong><code>overscroll-behavior-x: contain</code></strong> — swiping past the end of the table stops there instead of dragging the page behind it. Without it, a horizontal scroller inside a page feels broken on iOS.</li><li><strong><code>:focus-visible</code> on the scroller</strong> — a horizontal scroll region must be reachable by keyboard, and a focus ring is what tells somebody they can now use the arrow keys.</li><li><strong>The 48rem query undoes it all.</strong> On a laptop the table fits, so the pin becomes <code>static</code> and the minimum width goes away. The mobile treatment is not carried up to a screen that does not need it.</li></ul>
-<h3 id="the-second-cause">The 122 pixels that were not there</h3>
-<p>After <code>min-inline-size: 0</code> was added everywhere it belonged, the page <strong>still</strong> scrolled sideways. Less — 122px instead of 220px — but still.</p>
-<p>Every element measured correctly. Nothing overflowed anything. The only way to observe the problem was to actually try scrolling the page in a browser, which is precisely why an automated check that measures element boxes would never have found it.</p>
+<h3 id="the-second-cause">An invisible label made the page wider</h3>
+<p>On a 390px viewport the terminal measured 515px across. Check <code>document.documentElement.scrollWidth</code> after the entry animation finishes. Turn off sticky positioning on the first column and measure again. The extra 125px remain.</p>
+<p>Inspect the visually hidden Actions label. It is absolutely positioned at the far end of the orders table. While the card animates, its transform can provide a containing block. Once the transform clears, the label can escape the scrolling region. Set <code>position: relative</code> on <code>.scroller</code> to keep that label inside it. Repeat with reduced motion to remove the animation from the experiment.</p>
 
 <figure class="code">
 	<figcaption>
@@ -102,24 +104,9 @@
 	/* … */
 
 	/*
-	 * And the second most common cause, which took a browser to find.
-	 *
-	 * A `position: sticky` cell inside a horizontally scrolling container
-	 * contributes its **sticky-shifted** position to scrollable overflow, and
-	 * that overflow propagates all the way up to the document. So the pinned
-	 * first column of a table that scrolls 220px sideways adds 220px of
-	 * scrollable width to the *page*, even though the table itself is correctly
-	 * clipped and nothing is visibly out of place.
-	 *
-	 * Every element measures correctly. `getBoundingClientRect` on every child
-	 * is inside its parent. The page still scrolls sideways by 122px, and the
-	 * only way to see it is to try scrolling.
-	 *
-	 * `clip` rather than `hidden`: `hidden` would make this a scroll container,
-	 * which breaks the sticky positioning it is meant to protect and gives the
-	 * card its own scrollbar. `clip` just clips. The small margin lets focus
-	 * rings and the tap-target expanders bleed a few pixels rather than being
-	 * shaved off at the border.
+	 * Clip paint at the card edge without making the card a scroll container.
+	 * The table scrolls inside .scroller, which also contains absolute labels.
+	 * Leave a small margin for focus rings and expanded tap targets.
 	 */
 	overflow-x: clip;
 	overflow-clip-margin: 4px;
@@ -128,8 +115,8 @@
 	overflow-y: visible;
 }</code></pre>
 </figure>
-<p>The pinned column does its job by shifting right as you scroll. That shifted position counts as scrollable overflow, and scrollable overflow propagates up through every ancestor to the document. The table is clipped; the *page* is not.</p>
-<aside class="callout callout--warn"><p><code>clip</code> and not <code>hidden</code>. <code>overflow: hidden</code> makes an element a <strong>scroll container</strong>, which breaks the <code>position: sticky</code> it was meant to protect and gives the card its own scrollbar. <code>clip</code> just clips, with no scroll container and no side effects. <code>overflow-clip-margin: 4px</code> lets focus rings and the tap-target expanders bleed a few pixels instead of being shaved off at the border.</p></aside>
+<p>Scroll the orders region all the way to the right. Its <code>scrollLeft</code> should increase on a phone while the document stays exactly as wide as the viewport. Keep the label so a screen reader can still announce the column.</p>
+<aside class="callout callout--warn"><p>The card has a separate job. <code>overflow: hidden</code> creates a scroll container and can change the ancestor a sticky element follows. <code>clip</code> leaves scrolling to the table region. The 4px margin gives focus rings space.</p></aside>
 <h3 id="the-exception">The overflow rule nobody remembers</h3>
 
 <figure class="code">
@@ -156,12 +143,12 @@
 
 <aside class="callout callout--why">
 	<h4>What actually found both of these</h4>
-	<p>A real browser at 390px, 768px and 1440px, comparing <code>document.documentElement.scrollWidth</code> against <code>clientWidth</code> by hand in the console. Not a unit test, not a screenshot diff, not a component story. Two of the most user-visible bugs in this project were invisible to everything except opening the page and looking.</p>
+	<p>Run <code>apps/web/e2e/layout.e2e.ts</code> against a fresh build. Compare the document width before and after scrolling the table at 390px and 320px. A screenshot of the left edge alone cannot tell how far the page can scroll.</p>
 </aside>
 
 <aside class="callout callout--check">
 	<h4>Checkpoint</h4>
-	<ul><li>You can decide between restacking and side-scrolling from what a row *is*</li><li>You can explain how a sticky cell adds scrollable width to the whole document</li><li>You can explain why <code>clip</code> and <code>hidden</code> are not interchangeable here</li><li>You can state the one case where <code>overflow: visible</code> does not compute to <code>auto</code></li></ul>
+	<ul><li>You can decide between restacking and side-scrolling from what a row *is*</li><li>You can explain why an absolute label needs a containing block inside the scrolling region</li><li>You can explain why <code>clip</code> and <code>hidden</code> are not interchangeable here</li><li>You can state the one case where <code>overflow: visible</code> does not compute to <code>auto</code></li></ul>
 </aside>
 		</article>
 

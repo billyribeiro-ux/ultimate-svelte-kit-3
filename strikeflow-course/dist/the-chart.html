@@ -108,7 +108,7 @@ export function mulberry32(seed: number): () =&gt; number {
 	} from '#lib/utils/market-data.ts';
 
 	interface Props {
-		/** Chart height in pixels. Kept short on phones by the caller. */
+		/** Plot height in CSS pixels. The header and caption size to their text. */
 		height?: number;
 		/** Ticker shown in the header strip. */
 		symbol?: string;
@@ -155,7 +155,7 @@ export function mulberry32(seed: number): () =&gt; number {
 	 * tears the old chart down via the returned cleanup and builds a new one.
 	 *
 	 * `height` is deliberately not on that list. It reaches the chart through CSS —
-	 * the container's `min-height` — and `autoSize` follows the container, so a
+	 * the container's `height` — and `autoSize` follows the container, so a
 	 * height change resizes the chart in place instead of rebuilding it.
 	 */
 	const chart: Attachment&lt;HTMLDivElement&gt; = (node) =&gt; {
@@ -289,12 +289,7 @@ export function mulberry32(seed: number): () =&gt; number {
 &lt;/script&gt;
 
 &lt;!-- … --&gt;
-	&lt;div
-		class=&quot;chart__canvas&quot;
-		style=&quot;min-height: {height}px&quot;
-		aria-hidden=&quot;true&quot;
-		{@attach chart}
-	&gt;&lt;/div&gt;
+	&lt;div class=&quot;chart__canvas&quot; style:height=&quot;{height}px&quot; aria-hidden=&quot;true&quot; {@attach chart}&gt;&lt;/div&gt;
 
 &lt;!-- … --&gt;</code></pre>
 </figure>
@@ -317,14 +312,14 @@ export function mulberry32(seed: number): () =&gt; number {
 
 <aside class="callout callout--why">
 	<h4>4. Why every read comes before the <code>await</code></h4>
-	<p>An attachment runs inside an effect, and an effect re-runs when the reactive values it read change. But only the values it read <em>synchronously</em>. The Svelte docs are exact about it: &quot;Values that are read asynchronously — after an <code>await</code> or inside a <code>setTimeout</code>, for example — will not be tracked.&quot; So the first lines of <code>chart</code> are its dependency list: <code>initial</code> (which follows <code>seed</code>), <code>shouldAnimate</code> (which follows <code>live</code> and the reduced-motion setting) and <code>seed</code> itself. Change any of them and Svelte runs the cleanup and builds a fresh chart. Had we read <code>seed</code> after <code>await import(…)</code>, a new seed would be silently ignored — the bug would be a chart that stops responding to a prop, not an error. The timer is the other half of the rule. Its callback writes <code>tick</code> every 1.6 seconds, and the attachment never <em>reads</em> <code>tick</code> (it only resets it), so each write updates the readout and leaves the chart alone; and whatever the callback reads is untracked anyway, so it cannot start a loop either. And <code>height</code> is deliberately absent: it reaches the chart through the container's CSS <code>min-height</code>, and <code>autoSize</code> follows the container, so a new height resizes the chart in place instead of rebuilding it.</p>
+	<p>An attachment runs inside an effect, and an effect re-runs when the reactive values it read change. But only the values it read <em>synchronously</em>. The Svelte docs are exact about it: &quot;Values that are read asynchronously — after an <code>await</code> or inside a <code>setTimeout</code>, for example — will not be tracked.&quot; So the first lines of <code>chart</code> are its dependency list: <code>initial</code> (which follows <code>seed</code>), <code>shouldAnimate</code> (which follows <code>live</code> and the reduced-motion setting) and <code>seed</code> itself. Change any of them and Svelte runs the cleanup and builds a fresh chart. Had we read <code>seed</code> after <code>await import(…)</code>, a new seed would be silently ignored — the bug would be a chart that stops responding to a prop, not an error. The timer is the other half of the rule. Its callback writes <code>tick</code> every 1.6 seconds, and the attachment never <em>reads</em> <code>tick</code> (it only resets it), so each write updates the readout and leaves the chart alone; and whatever the callback reads is untracked anyway, so it cannot start a loop either. And <code>height</code> is deliberately absent: it reaches the chart through the container's CSS <code>height</code>, and <code>autoSize</code> follows the container, so a new height resizes the chart in place instead of rebuilding it.</p>
 </aside>
 <aside class="callout callout--warn"><p>v5 changed the series API. It is <code>chart.addSeries(AreaSeries, options)</code> now — the v4 style <code>chart.addAreaSeries(options)</code> was removed. Most tutorials you find are still v4, and this is the exact line that breaks.</p></aside>
-<aside class="callout callout--note"><p>Also note <code>autoSize: true</code>, which uses a ResizeObserver internally. It correctly handles the container changing size without the window resizing — which a <code>window.onresize</code> handler misses entirely.</p></aside>
+<aside class="callout callout--note"><p>With <code>autoSize: true</code>, the library observes its host using <code>ResizeObserver</code>. Give that host a definite height. A minimum lets its contents enlarge it. On the old home page a global cell border enlarged the two-row chart table by two pixels. The observer then used that larger height for the next draw. Over 180 frames at 1920 × 1080 the plot grew from 320 to 682 CSS pixels.</p></aside>
 
 <aside class="callout callout--check">
 	<h4>Checkpoint</h4>
-	<p>A chart renders, ticks every 1.6 seconds, and stops ticking if you enable &quot;reduce motion&quot; in your OS settings. The chart chunk loads separately in the network tab.</p>
+	<p>Run <code>pnpm run test:e2e --grep &quot;chart fits&quot;</code>. The home page plot stays 320 CSS pixels tall at desktop and phone widths. Its header and caption can wrap. Check that the chart renders, ticks every 1.6 seconds, and stops ticking if you enable &quot;reduce motion&quot; in your OS settings. The chart chunk loads separately in the network tab.</p>
 </aside>
 		</article>
 

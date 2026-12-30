@@ -90,6 +90,9 @@ pnpm run lint
 pnpm run test
 pnpm run test:e2e</code></pre>
 </figure>
+<h3 id="layout">Test a live resize</h3>
+<p>Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.</p>
+<p>In the terminal, scroll Your orders to the last column at phone width. Prove the region scrolls while the document stays within the viewport. Repeat with reduced motion and inspect the containing block of the Actions label.</p>
 <h3 id="review">Prepare the review</h3>
 <p>Submit the smallest failing input, generator seed and a version policy for old commands. Use packages/core/src/invariants.spec.ts as a reference. Include the exact sequence at which an operator must stop a rolling upgrade.</p>
 <p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>

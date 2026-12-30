@@ -96,6 +96,9 @@ pnpm run lint
 pnpm run test:unit --run
 pnpm run test:e2e</code></pre>
 </figure>
+<h3 id="layout">Test a live resize</h3>
+<p>Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.</p>
+<p>Open the Willow Lane booking page. Select a day with available times. After each resize, tab through the slots and check that the selected date stays visible and each time can still be reached.</p>
 <h3 id="review">Prepare the review</h3>
 <p>Extend scheduling.spec.ts with fixed instants and e2e/booking.e2e.ts with a race. Include the event timeline and one paragraph on the limits of a process-local queue if two servers write to the same database.</p>
 <p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>

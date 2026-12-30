@@ -41,18 +41,21 @@ test runs. The browser counts are project and viewport executions. The 22
 skips are conditional on viewport or project. Halfpast's first run needed a
 retry. The complete repeat passed without retries.
 
+The [resize audit](layout.md) refreshed the full browser counts for StrikeFlow,
+Sequent and Sextant. The other counts are from the original December runs.
+
 | Project | Chapters | Checked quotations | Vitest | Playwright passed | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| StrikeFlow | 38 | 118 | 30 | 82 | 0 |
+| StrikeFlow | 38 | 118 | 30 | 84 | 0 |
 | Halfpast | 36 | 145 | 131 | 106 | 0 |
-| Sequent | 43 | 170 | 377 | 6 | 0 |
+| Sequent | 43 | 170 | 377 | 7 | 0 |
 | Tessera | 45 | 240 | 117 | 42 | 0 |
-| Sextant | 47 | 278 | 337 | 149 | 4 |
+| Sextant | 47 | 278 | 337 | 151 | 4 |
 | Ostinato | 40 | 319 | 63 | 84 | 0 |
 | Abacus | 40 | 314 | 93 | 72 | 0 |
 | Meridian | 53 | 454 | 65 | 241 | 18 |
 | Waypoint | | | 32 | | |
-| Total | 342 | 2038 | 1245 | 782 | 22 |
+| Total | 342 | 2038 | 1245 | 787 | 22 |
 
 The book suite opened all 350 HTML files at 390 px in Chromium. It checks
 local links and fragments, reading order, horizontal overflow, template

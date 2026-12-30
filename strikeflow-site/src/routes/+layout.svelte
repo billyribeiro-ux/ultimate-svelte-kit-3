@@ -50,10 +50,12 @@
 		if (!document.startViewTransition || prefersReducedMotion()) return;
 
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
 			});
+			// Resizing can cancel the snapshots. Let navigation finish without the fade.
+			transition.ready.catch(() => resolve());
 		});
 	});
 </script>

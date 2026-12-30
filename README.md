@@ -163,7 +163,7 @@ A marketing site, taken seriously.
 - Gated PDF download with HMAC-signed expiring tokens
 - A cinematic GSAP motion system that cannot blank the page, and that
   reduced-motion visitors never download
-- 30 unit tests, 82 end-to-end tests across desktop and mobile profiles
+- 30 unit tests, 84 end-to-end tests across desktop and mobile profiles
 
 ## Project 2 — Halfpast
 
@@ -310,7 +310,7 @@ compiler.
   page; streamed loads that await what paints and stream what waits;
   `getAbortSignal()` around a streaming `fetch`; `query.batch`, `form`,
   `command`, `handleFetch`, `handleError` and `init`.
-- 337 unit tests and 149 end-to-end tests across desktop and a Pixel 7 profile.
+- 337 unit tests and 151 end-to-end tests across desktop and a Pixel 7 profile.
   Writing them found six real bugs, including a `forkPreloads` interaction that
   broke opening a trace one time in three, and a NUL byte in a series key that
   SQLite silently truncated at — collapsing every series into one row with no

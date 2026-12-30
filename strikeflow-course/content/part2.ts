@@ -1527,10 +1527,12 @@ export default defineConfig({
 		if (!document.startViewTransition || prefersReducedMotion()) return;
 
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
 			});
+			// Resizing can cancel the snapshots. Let navigation finish without the fade.
+			transition.ready.catch(() => resolve());
 		});
 	});
 </script>
@@ -1788,7 +1790,7 @@ export function mulberry32(seed: number): () => number {
 	} from '#lib/utils/market-data.ts';
 
 	interface Props {
-		/** Chart height in pixels. Kept short on phones by the caller. */
+		/** Plot height in CSS pixels. The header and caption size to their text. */
 		height?: number;
 		/** Ticker shown in the header strip. */
 		symbol?: string;
@@ -1835,7 +1837,7 @@ export function mulberry32(seed: number): () => number {
 	 * tears the old chart down via the returned cleanup and builds a new one.
 	 *
 	 * \`height\` is deliberately not on that list. It reaches the chart through CSS —
-	 * the container's \`min-height\` — and \`autoSize\` follows the container, so a
+	 * the container's \`height\` — and \`autoSize\` follows the container, so a
 	 * height change resizes the chart in place instead of rebuilding it.
 	 */
 	const chart: Attachment<HTMLDivElement> = (node) => {
@@ -1969,12 +1971,7 @@ export function mulberry32(seed: number): () => number {
 </script>
 
 <!-- … -->
-	<div
-		class="chart__canvas"
-		style="min-height: {height}px"
-		aria-hidden="true"
-		{@attach chart}
-	></div>
+	<div class="chart__canvas" style:height="{height}px" aria-hidden="true" {@attach chart}></div>
 
 <!-- … -->`
 			},
@@ -1997,7 +1994,7 @@ export function mulberry32(seed: number): () => number {
 			{
 				type: 'why',
 				title: '4. Why every read comes before the `await`',
-				text: "An attachment runs inside an effect, and an effect re-runs when the reactive values it read change. But only the values it read *synchronously*. The Svelte docs are exact about it: \"Values that are read asynchronously — after an `await` or inside a `setTimeout`, for example — will not be tracked.\" So the first lines of `chart` are its dependency list: `initial` (which follows `seed`), `shouldAnimate` (which follows `live` and the reduced-motion setting) and `seed` itself. Change any of them and Svelte runs the cleanup and builds a fresh chart. Had we read `seed` after `await import(…)`, a new seed would be silently ignored — the bug would be a chart that stops responding to a prop, not an error. The timer is the other half of the rule. Its callback writes `tick` every 1.6 seconds, and the attachment never *reads* `tick` (it only resets it), so each write updates the readout and leaves the chart alone; and whatever the callback reads is untracked anyway, so it cannot start a loop either. And `height` is deliberately absent: it reaches the chart through the container's CSS `min-height`, and `autoSize` follows the container, so a new height resizes the chart in place instead of rebuilding it."
+				text: "An attachment runs inside an effect, and an effect re-runs when the reactive values it read change. But only the values it read *synchronously*. The Svelte docs are exact about it: \"Values that are read asynchronously — after an `await` or inside a `setTimeout`, for example — will not be tracked.\" So the first lines of `chart` are its dependency list: `initial` (which follows `seed`), `shouldAnimate` (which follows `live` and the reduced-motion setting) and `seed` itself. Change any of them and Svelte runs the cleanup and builds a fresh chart. Had we read `seed` after `await import(…)`, a new seed would be silently ignored — the bug would be a chart that stops responding to a prop, not an error. The timer is the other half of the rule. Its callback writes `tick` every 1.6 seconds, and the attachment never *reads* `tick` (it only resets it), so each write updates the readout and leaves the chart alone; and whatever the callback reads is untracked anyway, so it cannot start a loop either. And `height` is deliberately absent: it reaches the chart through the container's CSS `height`, and `autoSize` follows the container, so a new height resizes the chart in place instead of rebuilding it."
 			},
 			{
 				type: 'warn',
@@ -2005,11 +2002,11 @@ export function mulberry32(seed: number): () => number {
 			},
 			{
 				type: 'note',
-				text: "Also note `autoSize: true`, which uses a ResizeObserver internally. It correctly handles the container changing size without the window resizing — which a `window.onresize` handler misses entirely."
+				text: "With `autoSize: true`, the library observes its host using `ResizeObserver`. Give that host a definite height. A minimum lets its contents enlarge it. On the old home page a global cell border enlarged the two-row chart table by two pixels. The observer then used that larger height for the next draw. Over 180 frames at 1920 × 1080 the plot grew from 320 to 682 CSS pixels."
 			},
 			{
 				type: 'checkpoint',
-				text: 'A chart renders, ticks every 1.6 seconds, and stops ticking if you enable "reduce motion" in your OS settings. The chart chunk loads separately in the network tab.'
+				text: 'Run `pnpm run test:e2e --grep "chart fits"`. The home page plot stays 320 CSS pixels tall at desktop and phone widths. Its header and caption can wrap. Check that the chart renders, ticks every 1.6 seconds, and stops ticking if you enable "reduce motion" in your OS settings. The chart chunk loads separately in the network tab.'
 			}
 		]
 	},

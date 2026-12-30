@@ -81,3 +81,28 @@ test('a failed sign-in keeps the email and clears the password', async ({ page }
 	// be cached, logged by a proxy, or printed.
 	await expect(page.getByLabel('Password')).toHaveValue('');
 });
+
+test('sign-in still completes when the browser skips the view transition', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/sign-in');
+	await page.locator('html[data-hydrated]').waitFor();
+	// Trigger a rejected ready promise without racing a particular viewport frame.
+	await page.evaluate(() => {
+		const start = document.startViewTransition.bind(document);
+		document.startViewTransition = (update) => {
+			const transition = start(update);
+			transition.skipTransition();
+			document.documentElement.dataset.skipped = 'true';
+			return transition;
+		};
+	});
+	await page.getByLabel('Email').fill('ada@example.com');
+	await page.getByLabel('Password').fill('correct-horse-battery');
+	await page.getByRole('button', { name: 'Sign in' }).click();
+	await expect(page).toHaveURL(/\/demo\/explore/);
+	await expect(page.locator('html')).toHaveAttribute('data-skipped', 'true');
+	await expect(page.getByRole('combobox', { name: 'Query' })).toBeVisible();
+	expect(errors).toEqual([]);
+});

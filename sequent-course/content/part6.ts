@@ -224,7 +224,7 @@ export const part6: import('../../tools/course.ts').Chapter[] = [
 		slug: 'tables-that-are-measurements',
 		title: 'Tables that are measurements',
 		summary:
-			'Why restacking a table into cards destroys it, and the sticky-position overflow bug that took a browser to find.',
+			'Why restacking a table into cards destroys it, and how an invisible column label made the whole page scroll.',
 		goal: 'Make a dense table usable on a phone without throwing away the reason it is a table.',
 		blocks: [
 			{
@@ -246,6 +246,8 @@ export const part6: import('../../tools/course.ts').Chapter[] = [
 				lang: 'css',
 				code: `
 .scroller {
+	/* Keep absolute screen-reader labels inside this scrolling region. */
+	position: relative;
 	overflow-x: auto;
 	margin-block-start: var(--space-2);
 	/* Stops a sideways swipe at the edge from scrolling the page behind it. */
@@ -294,14 +296,14 @@ export const part6: import('../../tools/course.ts').Chapter[] = [
 				]
 			},
 
-			{ type: 'h3', id: 'the-second-cause', text: 'The 122 pixels that were not there' },
+			{ type: 'h3', id: 'the-second-cause', text: 'An invisible label made the page wider' },
 			{
 				type: 'p',
-				text: 'After `min-inline-size: 0` was added everywhere it belonged, the page **still** scrolled sideways. Less — 122px instead of 220px — but still.'
+				text: 'On a 390px viewport the terminal measured 515px across. Check `document.documentElement.scrollWidth` after the entry animation finishes. Turn off sticky positioning on the first column and measure again. The extra 125px remain.'
 			},
 			{
 				type: 'p',
-				text: 'Every element measured correctly. Nothing overflowed anything. The only way to observe the problem was to actually try scrolling the page in a browser, which is precisely why an automated check that measures element boxes would never have found it.'
+				text: 'Inspect the visually hidden Actions label. It is absolutely positioned at the far end of the orders table. While the card animates, its transform can provide a containing block. Once the transform clears, the label can escape the scrolling region. Set `position: relative` on `.scroller` to keep that label inside it. Repeat with reduced motion to remove the animation from the experiment.'
 			},
 			{
 				type: 'code',
@@ -312,24 +314,9 @@ export const part6: import('../../tools/course.ts').Chapter[] = [
 	/* … */
 
 	/*
-	 * And the second most common cause, which took a browser to find.
-	 *
-	 * A \`position: sticky\` cell inside a horizontally scrolling container
-	 * contributes its **sticky-shifted** position to scrollable overflow, and
-	 * that overflow propagates all the way up to the document. So the pinned
-	 * first column of a table that scrolls 220px sideways adds 220px of
-	 * scrollable width to the *page*, even though the table itself is correctly
-	 * clipped and nothing is visibly out of place.
-	 *
-	 * Every element measures correctly. \`getBoundingClientRect\` on every child
-	 * is inside its parent. The page still scrolls sideways by 122px, and the
-	 * only way to see it is to try scrolling.
-	 *
-	 * \`clip\` rather than \`hidden\`: \`hidden\` would make this a scroll container,
-	 * which breaks the sticky positioning it is meant to protect and gives the
-	 * card its own scrollbar. \`clip\` just clips. The small margin lets focus
-	 * rings and the tap-target expanders bleed a few pixels rather than being
-	 * shaved off at the border.
+	 * Clip paint at the card edge without making the card a scroll container.
+	 * The table scrolls inside .scroller, which also contains absolute labels.
+	 * Leave a small margin for focus rings and expanded tap targets.
 	 */
 	overflow-x: clip;
 	overflow-clip-margin: 4px;
@@ -340,11 +327,11 @@ export const part6: import('../../tools/course.ts').Chapter[] = [
 			},
 			{
 				type: 'p',
-				text: 'The pinned column does its job by shifting right as you scroll. That shifted position counts as scrollable overflow, and scrollable overflow propagates up through every ancestor to the document. The table is clipped; the *page* is not.'
+				text: 'Scroll the orders region all the way to the right. Its `scrollLeft` should increase on a phone while the document stays exactly as wide as the viewport. Keep the label so a screen reader can still announce the column.'
 			},
 			{
 				type: 'warn',
-				text: '`clip` and not `hidden`. `overflow: hidden` makes an element a **scroll container**, which breaks the `position: sticky` it was meant to protect and gives the card its own scrollbar. `clip` just clips, with no scroll container and no side effects. `overflow-clip-margin: 4px` lets focus rings and the tap-target expanders bleed a few pixels instead of being shaved off at the border.'
+				text: 'The card has a separate job. `overflow: hidden` creates a scroll container and can change the ancestor a sticky element follows. `clip` leaves scrolling to the table region. The 4px margin gives focus rings space.'
 			},
 
 			{ type: 'h3', id: 'the-exception', text: 'The overflow rule nobody remembers' },
@@ -378,13 +365,13 @@ export const part6: import('../../tools/course.ts').Chapter[] = [
 			{
 				type: 'why',
 				title: 'What actually found both of these',
-				text: 'A real browser at 390px, 768px and 1440px, comparing `document.documentElement.scrollWidth` against `clientWidth` by hand in the console. Not a unit test, not a screenshot diff, not a component story. Two of the most user-visible bugs in this project were invisible to everything except opening the page and looking.'
+				text: 'Run `apps/web/e2e/layout.e2e.ts` against a fresh build. Compare the document width before and after scrolling the table at 390px and 320px. A screenshot of the left edge alone cannot tell how far the page can scroll.'
 			},
 			{
 				type: 'checkpoint',
 				items: [
 					'You can decide between restacking and side-scrolling from what a row *is*',
-					'You can explain how a sticky cell adds scrollable width to the whole document',
+					'You can explain why an absolute label needs a containing block inside the scrolling region',
 					'You can explain why `clip` and `hidden` are not interchangeable here',
 					'You can state the one case where `overflow: visible` does not compute to `auto`'
 				]

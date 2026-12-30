@@ -109,6 +109,25 @@ const briefs = {
 	}
 } satisfies Record<string, Brief>;
 
+const resizeChecks = {
+	strikeflow:
+		'Measure the hero, chart host and inner table separately. At the 320px plot height requested by the home page, the table must fit and the headline must be free to wrap. Temporarily apply a border to every table cell. Which measurement detects the extra pixels first?',
+	halfpast:
+		'Open the Willow Lane booking page. Select a day with available times. After each resize, tab through the slots and check that the selected date stays visible and each time can still be reached.',
+	sequent:
+		'In the terminal, scroll Your orders to the last column at phone width. Prove the region scrolls while the document stays within the viewport. Repeat with reduced motion and inspect the containing block of the Actions label.',
+	tessera:
+		'Open the demo board. Record the world coordinates of a shape. Resize the workspace, then select the same shape. Check its coordinates and hit target separately so a drawing error cannot hide a pointer error.',
+	sextant:
+		'Resize during sign-in and check for an unhandled rejection. Open a time series in Explore and compare the chart height before and after the round trip. Use skipTransition() in a browser test to reproduce snapshot cancellation on demand.',
+	ostinato:
+		'Open the studio. Measure the meter in CSS pixels and compare its canvas backing dimensions at two device pixel ratios. Check that a changing signal moves the reading without growing its container.',
+	abacus:
+		'Select a cell in the local sheet and scroll inside the virtual grid. Record the active address and visible range after each resize. Check that keyboard navigation can reveal the selection without scrolling the entire document sideways.',
+	meridian:
+		'Open a trip with a mapped route. Resize the trip while the map is visible. Compare the map canvas with its container and verify that the same stop can still be selected after returning to desktop width.'
+} satisfies Record<keyof typeof briefs, string>;
+
 const heading = (id: string, text: string): Block => ({ type: 'h3', id, text });
 const p = (text: string): Block => ({ type: 'p', text });
 export function assessment(project: keyof typeof briefs): Chapter {
@@ -136,6 +155,11 @@ export function assessment(project: keyof typeof briefs): Chapter {
 					(project === 'sequent' ? 'pnpm run test' : 'pnpm run test:unit --run') +
 					'\npnpm run test:e2e'
 			},
+			heading('layout', 'Test a live resize'),
+			p(
+				'Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.'
+			),
+			p(resizeChecks[project]),
 			heading('review', 'Prepare the review'),
 			p(b.evidence),
 			p(

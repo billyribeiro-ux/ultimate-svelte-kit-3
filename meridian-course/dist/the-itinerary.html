@@ -1052,7 +1052,7 @@ function openDialog(state: Omit&lt;App.PageState, 'dialog'&gt;) {
 
 <figure class="code">
 	<figcaption>
-		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:74-86</span></span>
+		<span class="code__file">src/routes/+layout.svelte<span class="code__lines">:74-88</span></span>
 		<button class="code__copy" type="button" data-copy>Copy</button>
 	</figcaption>
 	<pre><code class="lang-svelte">const isShallowGoto = ({ shallow, type }: { shallow: boolean; type: string }) =&gt;
@@ -1062,10 +1062,12 @@ onNavigate((navigation) =&gt; {
 	if (isShallowGoto(navigation)) return;
 	if (!document.startViewTransition || reducedMotion.current) return;
 	return new Promise((resolve) =&gt; {
-		document.startViewTransition(async () =&gt; {
+		const transition = document.startViewTransition(async () =&gt; {
 			resolve();
 			await navigation.complete;
 		});
+		// Resizing can cancel the snapshots. Let navigation finish without the fade.
+		transition.ready.catch(() =&gt; resolve());
 	});
 });</code></pre>
 </figure>

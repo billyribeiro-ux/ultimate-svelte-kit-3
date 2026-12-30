@@ -20,7 +20,7 @@
 	 * VIEW TRANSITIONS
 	 * ================
 	 *
-	 * Six lines, and they are the whole of it. `onNavigate` returns a promise that
+	 * The hook `onNavigate` returns a promise that
 	 * SvelteKit awaits before completing the navigation, so wrapping the navigation
 	 * in `startViewTransition` gives the browser both states of the page and lets
 	 * it cross-fade between them.
@@ -58,10 +58,12 @@
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
 			});
+			// Resizing can cancel the snapshots. Let navigation finish without the fade.
+			transition.ready.catch(() => resolve());
 		});
 	});
 

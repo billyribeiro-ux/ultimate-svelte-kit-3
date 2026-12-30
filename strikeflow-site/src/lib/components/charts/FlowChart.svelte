@@ -42,7 +42,7 @@
 	} from '#lib/utils/market-data.ts';
 
 	interface Props {
-		/** Chart height in pixels. Kept short on phones by the caller. */
+		/** Plot height in CSS pixels. The header and caption size to their text. */
 		height?: number;
 		/** Ticker shown in the header strip. */
 		symbol?: string;
@@ -105,7 +105,7 @@
 	 * tears the old chart down via the returned cleanup and builds a new one.
 	 *
 	 * `height` is deliberately not on that list. It reaches the chart through CSS —
-	 * the container's `min-height` — and `autoSize` follows the container, so a
+	 * the container's `height` — and `autoSize` follows the container, so a
 	 * height change resizes the chart in place instead of rebuilding it.
 	 */
 	const chart: Attachment<HTMLDivElement> = (node) => {
@@ -282,12 +282,7 @@
 		<figcaption> below carries the same information as text. Hiding it prevents a
 		screen reader announcing an empty graphic.
 	-->
-	<div
-		class="chart__canvas"
-		style="min-height: {height}px"
-		aria-hidden="true"
-		{@attach chart}
-	></div>
+	<div class="chart__canvas" style:height="{height}px" aria-hidden="true" {@attach chart}></div>
 
 	<figcaption class="chart__caption">
 		<span class="visually-hidden">

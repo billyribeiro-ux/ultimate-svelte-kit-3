@@ -83,6 +83,9 @@ pnpm run lint
 pnpm run test:unit --run
 pnpm run test:e2e</code></pre>
 </figure>
+<h3 id="layout">Test a live resize</h3>
+<p>Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.</p>
+<p>Open the demo board. Record the world coordinates of a shape. Resize the workspace, then select the same shape. Check its coordinates and hit target separately so a drawing error cannot hide a pointer error.</p>
 <h3 id="review">Prepare the review</h3>
 <p>Draw the two timelines with causal arrows. Explain which concurrent strokes survive under your policy. Measure reconnect-to-convergence time separately from network downtime. Include how a client running the previous version interprets the restore.</p>
 <p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>

@@ -194,24 +194,9 @@ select {
 	min-inline-size: 0;
 
 	/*
-	 * And the second most common cause, which took a browser to find.
-	 *
-	 * A `position: sticky` cell inside a horizontally scrolling container
-	 * contributes its **sticky-shifted** position to scrollable overflow, and
-	 * that overflow propagates all the way up to the document. So the pinned
-	 * first column of a table that scrolls 220px sideways adds 220px of
-	 * scrollable width to the *page*, even though the table itself is correctly
-	 * clipped and nothing is visibly out of place.
-	 *
-	 * Every element measures correctly. `getBoundingClientRect` on every child
-	 * is inside its parent. The page still scrolls sideways by 122px, and the
-	 * only way to see it is to try scrolling.
-	 *
-	 * `clip` rather than `hidden`: `hidden` would make this a scroll container,
-	 * which breaks the sticky positioning it is meant to protect and gives the
-	 * card its own scrollbar. `clip` just clips. The small margin lets focus
-	 * rings and the tap-target expanders bleed a few pixels rather than being
-	 * shaved off at the border.
+	 * Clip paint at the card edge without making the card a scroll container.
+	 * The table scrolls inside .scroller, which also contains absolute labels.
+	 * Leave a small margin for focus rings and expanded tap targets.
 	 */
 	overflow-x: clip;
 	overflow-clip-margin: 4px;
@@ -262,6 +247,8 @@ select {
  * 375px screen, and you keep the thing the table was for.
  */
 .scroller {
+	/* Keep absolute screen-reader labels inside this scrolling region. */
+	position: relative;
 	overflow-x: auto;
 	margin-block-start: var(--space-2);
 	/* Stops a sideways swipe at the edge from scrolling the page behind it. */

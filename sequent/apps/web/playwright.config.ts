@@ -8,7 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * WHY A BROWSER, IN A PROJECT THAT TESTS IN NODE
  * ----------------------------------------------
- * Everything else in Sequent is a Vitest test in Node, against pure functions
+ * The layout test measures real document and table widths after resizing.
+ * Outside these two browser suites, Vitest runs in Node against pure functions
  * and real SQLite files. `@playwright/test` was dropped once, when it was a
  * dependency with no suite behind it. It came back for `e2e/errors.e2e.ts`,
  * and it stays only while `pnpm verify` runs that suite.

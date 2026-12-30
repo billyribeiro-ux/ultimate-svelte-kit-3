@@ -1113,7 +1113,7 @@ ol[role='list'] {
 			{ type: 'h3', id: 'base', text: 'Base element styles' },
 			{
 				type: 'p',
-				text: '`src/lib/styles/base.css` restyles raw HTML, so semantic markup looks right without classes.'
+				text: '`src/lib/styles/base.css` gives headings and paragraphs defaults. Table styling is opt-in with `<table class="data-table">`. A chart library can create a table for layout, where adding a border to every cell would change the size of its drawing area.'
 			},
 			{
 				type: 'code',

@@ -133,11 +133,10 @@ pnpm test:e2e    # the browser tests, against the build already in apps/web/buil
 pnpm verify      # all of it: check, test, a production build, then the browser tests
 ```
 
-Everything is a Vitest test in Node except six browser tests
-(`apps/web/e2e/`). Each guards a bug in how the server, the network and the
-page meet — a refusal or a failure that reached the person wrongly, or not at
-all — and each failed against the code before its fix. The reasoning is at the
-top of `apps/web/playwright.config.ts`.
+Seven Playwright tests live in `apps/web/e2e/`. Six check how the page
+reports refusals and network failures. The seventh checks that scrolling
+the orders table leaves the document within the viewport after a resize.
+The remaining tests run in Node with Vitest.
 
 They need Chromium once:
 `pnpm --filter @sequent/web exec playwright install chromium`. They serve the

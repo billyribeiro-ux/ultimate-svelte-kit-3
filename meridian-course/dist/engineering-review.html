@@ -90,6 +90,9 @@ pnpm run lint
 pnpm run test:unit --run
 pnpm run test:e2e</code></pre>
 </figure>
+<h3 id="layout">Test a live resize</h3>
+<p>Keep one tab open. Resize it from 1920 × 1080 to 390 × 844, then 2560 × 1440 and back to the starting size. Wait for fonts and layout animations to settle at each size. Sample the main panel height and document.documentElement.scrollWidth every 12 animation frames through frame 48. Report any continuing growth or width beyond the viewport. Include the before and after values in your review.</p>
+<p>Open a trip with a mapped route. Resize the trip while the map is visible. Compare the map canvas with its container and verify that the same stop can still be selected after returning to desktop width.</p>
 <h3 id="review">Prepare the review</h3>
 <p>Submit a sequence diagram and test output. Price the memory cost at 1000 subscribers to a 200 KiB document, including which objects may be shared. State whether you would ship a process-local room registry on two replicas and who owns the migration.</p>
 <p>Give a reviewer the failing test first, then the patch, then the exact command to reproduce the result. Include one alternative you rejected, its cost and the observation that would change your mind. Have the reviewer run the test on a fresh checkout.</p>

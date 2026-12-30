@@ -2313,7 +2313,7 @@ pnpm run build`
 			},
 			{
 				type: 'p',
-				text: 'All five should be clean. On the finished project that is 0 type errors, 0 lint errors, 30 unit tests, and 41 end-to-end tests that each run on both device profiles — 82 e2e results in all.'
+				text: 'All five should be clean. On the finished project that is 0 type errors, 0 lint errors, 30 unit tests, and 42 end-to-end tests on both device profiles — 84 results in all. In `e2e/chart.e2e.ts`, wait for the canvas and fonts, resize the page and measure across frames. A single screenshot can miss a resize loop. Check the inner height too, because a fixed outer box can hide a clipped chart.'
 			},
 			{
 				type: 'note',

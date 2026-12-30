@@ -159,22 +159,22 @@ ul:not([role='list']) li::marker {
 }
 
 /* ---------------------------------------------------------------
- * TABLES
+ * DATA TABLES — opt in so third-party layout tables retain their own dimensions.
  * --------------------------------------------------------------- */
-table {
+table.data-table {
 	width: 100%;
 	border-collapse: collapse;
 	font-variant-numeric: tabular-nums;
 }
 
-th,
-td {
+.data-table th,
+.data-table td {
 	text-align: left;
 	padding: var(--space-3) var(--space-4);
 	border-bottom: 1px solid var(--border);
 }
 
-th {
+.data-table th {
 	font-family: var(--font-heading);
 	font-size: var(--fs-sm);
 	font-weight: var(--weight-semibold);
